@@ -12,13 +12,6 @@ export const roomsController = {
       code: SUCCESS_CODES.ROOMS_FETCHED,
     });
   },
-  async getOne(req: Request, res: Response) {
-    const data = await roomsService.getOrThrow(req.user!.id, res.locals.params.roomId);
-    return sendSuccess(res, toRoomResponse(data), {
-      status: 200,
-      code: SUCCESS_CODES.ROOM_FETCHED,
-    });
-  },
   async create(req: Request, res: Response) {
     const data = await roomsService.create(req.user!.id, req.body);
     return sendSuccess(res, toRoomResponse(data), {

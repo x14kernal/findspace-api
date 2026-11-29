@@ -5,7 +5,7 @@ import type { createRoomUnavailabilitySchema } from '../schemas/room-unavailabil
 
 export type CreateRoomUnavailabilityInput = Exact<z.infer<typeof createRoomUnavailabilitySchema>>;
 
-export type RoomUnavailability = Exact<{
+export type RoomUnavailability = {
   id: string;
   roomId: string;
   dayDate: string;
@@ -14,7 +14,7 @@ export type RoomUnavailability = Exact<{
   reason: string | null;
   createdAt: Date;
   updatedAt: Date;
-}>;
+};
 
 export type RoomUnavailabilityResponse = {
   id: string;
