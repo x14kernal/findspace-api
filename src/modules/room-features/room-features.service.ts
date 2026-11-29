@@ -29,4 +29,8 @@ export const roomFeaturesService = {
       return roomFeaturesRepository.findAllByRoomIdWithFeature(room.id, tx);
     });
   },
+
+  getAllByRoomId(roomId: string): Promise<RoomFeatureWithFeature[]> {
+    return roomFeaturesRepository.findAllByRoomIdWithFeature(roomId);
+  },
 };

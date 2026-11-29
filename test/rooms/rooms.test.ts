@@ -8,11 +8,8 @@ import { PATHS } from '../constants';
 
 beforeAll(() => redis.connect());
 afterAll(async () => {
-  console.log('Starting cleanup...');
   await cleanup();
-  console.log('Cleanup completed. Closing Redis...');
   await redis.quit();
-  console.log('Redis disconnected.');
 }, 30000);
 
 describe('GET /owner/rooms', () => {
@@ -53,7 +50,12 @@ describe('GET /owner/rooms/:roomId', () => {
 
     expect(res.statusCode).toBe(200);
     expect(res.body.code).toBe(SUCCESS_CODES.ROOM_FETCHED);
-    expect(res.body.data).toEqual(room);
+    expect(res.body.data).toEqual({
+      ...room,
+      availabilities: [],
+      unavailabilities: [],
+      features: [],
+    });
   });
 
   it('returns 404 for another owner room', async () => {

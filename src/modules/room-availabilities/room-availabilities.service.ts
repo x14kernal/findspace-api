@@ -14,6 +14,7 @@ export const roomAvailabilitiesService = {
     const room = await roomsService.getOrThrow(ownerId, roomId);
     return roomAvailabilitiesRepository.findAllByRoomId(room.id);
   },
+
   async replaceForOwner(
     ownerId: string,
     roomId: string,
@@ -44,5 +45,9 @@ export const roomAvailabilitiesService = {
     return db.transaction((tx) =>
       roomAvailabilitiesRepository.replaceAll(room.id, availabilities, tx),
     );
+  },
+
+  getAllByRoomId(roomId: string): Promise<RoomAvailability[]> {
+    return roomAvailabilitiesRepository.findAllByRoomId(roomId);
   },
 };

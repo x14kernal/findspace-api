@@ -54,4 +54,8 @@ export const roomUnavailabilitiesService = {
       );
     }
   },
+
+  getUpcomingByRoomId(roomId: string, fromDate: string): Promise<RoomUnavailability[]> {
+    return roomUnavailabilitiesRepository.findUpcomingByRoomId(roomId, fromDate);
+  },
 };

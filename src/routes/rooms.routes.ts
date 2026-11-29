@@ -8,19 +8,25 @@ import { roomAvailabilitiesController } from '../modules/room-availabilities/roo
 import { replaceRoomAvailabilitiesSchema } from '../schemas/room-availability.schema';
 import { roomFeaturesController } from '../modules/room-features/room-features.controller';
 import { replaceRoomFeaturesSchema } from '../schemas/room-feature.schema';
-import { createRoomUnavailabilitySchema, roomUnavailabilityParamsSchema } from '../schemas/room-unavailability.schema';
+import {
+  createRoomUnavailabilitySchema,
+  roomUnavailabilityParamsSchema,
+} from '../schemas/room-unavailability.schema';
 import { roomUnavailabilitiesController } from '../modules/room-unavailabilities/room-unavailabilities.controller';
+import { roomDetailsController } from '../modules/room-details/room-details.controller';
 
 const router = Router();
 
 router.get('/', authenticate, authorize('owner'), roomsController.getAll);
+
 router.get(
   '/:roomId',
   authenticate,
   authorize('owner'),
   validateRequest(roomIdParamSchema, 'params'),
-  roomsController.getOne,
+  roomDetailsController.getOne,
 );
+
 router.post(
   '/',
   authenticate,

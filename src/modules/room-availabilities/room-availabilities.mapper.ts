@@ -4,7 +4,7 @@ import type {
   RoomAvailabilityResponse,
 } from '../../types/room-availability.types';
 
-const toRoomAvailabilityResponse = ({
+export const toRoomAvailabilityResponse = ({
   dayOfWeek,
   startAt,
   endAt,
