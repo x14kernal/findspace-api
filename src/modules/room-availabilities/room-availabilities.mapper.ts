@@ -8,7 +8,7 @@ export const toRoomAvailabilityResponse = ({
   dayOfWeek,
   startAt,
   endAt,
-}: RoomAvailability): RoomAvailabilityResponse => {
+}: Pick<RoomAvailability, 'dayOfWeek' | 'startAt' | 'endAt'>): RoomAvailabilityResponse => {
   return { dayOfWeek, startAt: startAt.slice(0, 5), endAt: endAt.slice(0, 5) };
 };
 
