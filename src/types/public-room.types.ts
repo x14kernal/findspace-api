@@ -1,12 +1,14 @@
+import type z from 'zod';
+import type { Exact } from './common';
 import type { RoomAvailability, RoomAvailabilityResponse } from './room-availability.types';
 import type { RoomFeatureResponse, RoomFeatureWithFeature } from './room-feature.types';
 import type { Room } from './room.types';
 import type { WorkspaceAvailability } from './workspace-availability.types';
 import type { WorkspaceWithLocation } from './workspace.types';
-
-export type PublicRoomListItem = Room & { workspace: WorkspaceWithLocation };
+import type { listPublicRoomsQuerySchema } from '../schemas/public-room.schema';
 
 // what the service returns
+export type PublicRoomListItem = Room & { workspace: WorkspaceWithLocation };
 export type PublicRoomsPage = {
   items: PublicRoomListItem[];
   page: number;
@@ -14,6 +16,7 @@ export type PublicRoomsPage = {
   total: number;
 };
 
+// what the client gets
 export type PublicRoomListItemResponse = {
   id: string;
   code: string;
@@ -31,8 +34,6 @@ export type PublicRoomListItemResponse = {
     country: { name: string; iso2Code: string };
   };
 };
-
-// what the client gets
 export type PublicRoomsPageResponse = {
   items: PublicRoomListItemResponse[];
   page: number;
@@ -60,3 +61,9 @@ export type PublicRoomRow = PublicRoomListItem & {
   availabilities: RoomAvailability[];
   roomFeatures: RoomFeatureWithFeature[];
 };
+
+export type ListPublicRoomsQuery = Exact<z.infer<typeof listPublicRoomsQuerySchema>>;
+export type ListPublicRoomsFilters = Pick<
+  ListPublicRoomsQuery,
+  'search' | 'country' | 'features' | 'capacity'
+>;
