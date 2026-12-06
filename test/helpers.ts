@@ -181,7 +181,7 @@ export const uploadAvatar = async (token: string) => {
   return request(app)
     .put(PATHS.avatar)
     .set('Authorization', `Bearer ${token}`)
-    .attach('avatar', png, {
+    .attach('image', png, {
       filename: 'me.png',
       contentType: 'image/png',
     });

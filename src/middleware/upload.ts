@@ -11,8 +11,8 @@ const upload = multer({
   limits: { fileSize: MAX_AVATAR_SIZE, files: 1 },
 });
 
-export const uploadAvatar: RequestHandler = (req, res, next) => {
-  upload.single('avatar')(req, res, (err) => {
+export const uploadImage: RequestHandler = (req, res, next) => {
+  upload.single('image')(req, res, (err) => {
     if (!err) return next();
 
     if (err instanceof multer.MulterError) {

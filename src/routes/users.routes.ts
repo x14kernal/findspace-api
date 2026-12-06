@@ -3,7 +3,7 @@ import { authenticate } from '../middleware/authenticate';
 import { usersController } from '../modules/users/users.controller';
 import { validateRequest } from '../middleware/validate-request';
 import { createProfileSchema, updateProfileSchema } from '../schemas/user.schema';
-import { uploadAvatar } from '../middleware/upload';
+import { uploadImage } from '../middleware/upload';
 
 const router = Router();
 
@@ -23,6 +23,6 @@ router.patch(
   usersController.updateProfile,
 );
 
-router.put('/me/avatar', authenticate, uploadAvatar, usersController.updateAvatar);
+router.put('/me/avatar', authenticate, uploadImage, usersController.updateAvatar);
 
 export default router;

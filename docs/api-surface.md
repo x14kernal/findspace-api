@@ -29,9 +29,9 @@
 | GET    | `/owner/workspace`                                                           | Required (Owner)                 | View the owner's workspace.                                                   | Done   |
 | PATCH  | `/owner/workspace`                                                           | Required (Owner)                 | Update the owner's workspace.                                                 | Done   |
 | DELETE | `/owner/workspace`                                                           | Required (Owner)                 | Delete the owner's workspace.                                                 |        |
-| POST   | `/owner/workspace/images`                                                    | Required (Owner)                 | Upload workspace images.                                                      |        |
-| DELETE | `/owner/workspace/images/{imageId}`                                          | Required (Owner)                 | Delete a workspace image.                                                     |        |
-| PATCH  | `/owner/workspace/images/{imageId}/primary`                                  | Required (Owner)                 | Set the primary workspace image.                                              |        |
+| POST   | `/owner/workspace/images`                                                    | Required (Owner)                 | Upload workspace images.                                                      | Done   |
+| DELETE | `/owner/workspace/images/{imageId}`                                          | Required (Owner)                 | Delete a workspace image.                                                     | Done   |
+| PATCH  | `/owner/workspace/images/{imageId}/primary`                                  | Required (Owner)                 | Set the primary workspace image.                                              | Done   |
 | POST   | `/owner/rooms`                                                               | Required (Owner)                 | Create a room.                                                                | Done   |
 | GET    | `/owner/rooms`                                                               | Required (Owner)                 | List the owner's rooms.                                                       | Done   |
 | GET    | `/owner/rooms/{roomId}`                                                      | Required (Owner)                 | View a room owned by the current user.                                        | Done   |
