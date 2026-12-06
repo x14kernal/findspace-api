@@ -14,14 +14,17 @@ export const PATHS = {
 
   workspace: '/api/owner/workspace',
   workspaceAvailability: '/api/owner/workspace/availability',
+  workspaceImages: '/api/owner/workspace/images',
+  workspaceImage: (id: string) => `/api/owner/workspace/images/${id}`,
+  workspaceImagePrimary: (id: string) => `/api/owner/workspace/images/${id}/primary`,
 
   rooms: '/api/owner/rooms',
+  publicRooms: '/api/rooms',
   room: (id: string) => `/api/owner/rooms/${id}`,
   roomAvailability: (id: string) => `/api/owner/rooms/${id}/availability`,
   roomFeatures: (id: string) => `/api/owner/rooms/${id}/features`,
   roomUnavailability: (roomId: string) => `/api/owner/rooms/${roomId}/unavailability`,
+  publicRoom: (id: string) => `/api/rooms/${id}`,
   roomUnavailabilityItem: (roomId: string, id: string) =>
     `/api/owner/rooms/${roomId}/unavailability/${id}`,
-  publicRooms: '/api/rooms',
-  publicRoom: (id: string) => `/api/rooms/${id}`,
 };

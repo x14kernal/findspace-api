@@ -78,12 +78,12 @@ describe('PUT /me/avatar', () => {
 
   it('returns 401 without a token', async () => {
     const png = await makePng();
-    const first = await authed('put', PATHS.avatar, '').attach('avatar', png, {
+    const first = await authed('put', PATHS.avatar, '').attach('image', png, {
       filename: 'me.png',
       contentType: 'image/png',
     });
 
-    const second = await authed('put', PATHS.avatar, '24dxza4').attach('avatar', png, {
+    const second = await authed('put', PATHS.avatar, '24dxza4').attach('image', png, {
       filename: 'me.png',
       contentType: 'image/png',
     });
@@ -91,11 +91,11 @@ describe('PUT /me/avatar', () => {
     const third = await request(app)
       .put(PATHS.avatar)
       .set('Authorization', '')
-      .attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      .attach('image', png, { filename: 'me.png', contentType: 'image/png' });
 
     const fourth = await request(app)
       .put(PATHS.avatar)
-      .attach('avatar', png, { filename: 'me.png', contentType: 'image/png' });
+      .attach('image', png, { filename: 'me.png', contentType: 'image/png' });
 
     expect(first.statusCode).toBe(401);
     expect(second.statusCode).toBe(401);
@@ -138,7 +138,7 @@ describe('PUT /me/avatar', () => {
   it('returns 413 when the file is over 2 MB', async () => {
     const { accessToken } = await userWithProfile();
     const res = await authed('put', PATHS.avatar, accessToken).attach(
-      'avatar',
+      'image',
       Buffer.alloc(2 * 1024 * 1024 + 1),
       {
         filename: 'big.png',
@@ -154,7 +154,7 @@ describe('PUT /me/avatar', () => {
   it('returns 415 when the file is not an image', async () => {
     const { accessToken } = await userWithProfile();
     const res = await authed('put', PATHS.avatar, accessToken).attach(
-      'avatar',
+      'image',
       Buffer.from('not an image'),
       {
         filename: 'fake.png',
@@ -170,7 +170,7 @@ describe('PUT /me/avatar', () => {
   it('returns 415 when the picture has too many pixels', async () => {
     const { accessToken } = await userWithProfile();
     const png = await makePng(5000, 5000);
-    const res = await authed('put', PATHS.avatar, accessToken).attach('avatar', png, {
+    const res = await authed('put', PATHS.avatar, accessToken).attach('image', png, {
       filename: 'me.png',
       contentType: 'image/png',
     });
