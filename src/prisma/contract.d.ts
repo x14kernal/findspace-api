@@ -23,7 +23,7 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'ecac4fe925045c1c16441579ec537ebf1acf59ce86eada6b7c193b06e388a8ff'>;
+  StorageHashBase<'b3968d31e3653c02153e885b3b9d6643ae0d321c454bba15852b192b4f167258'>;
 export type ExecutionHash =
   ExecutionHashBase<'3dcfd70e04a08b585ca5c767adacb14a39531e9144aeacb4eaf1747c7729dd3e'>;
 export type ProfileHash =
@@ -1180,8 +1180,15 @@ type ContractBase = Omit<
                 };
               };
               primaryKey: { readonly columns: readonly ['id'] };
-              uniques: readonly [{ readonly columns: readonly ['room_id', 'date', 'start_at'] }];
+              uniques: readonly [];
               indexes: readonly [
+                {
+                  readonly name: 'bookings_active_slot_unique_1b7b65f4';
+                  readonly prefix: 'bookings_active_slot_unique';
+                  readonly columns: readonly ['room_id', 'date', 'start_at'];
+                  readonly where: "status <> 'cancelled'";
+                  readonly unique: true;
+                },
                 {
                   readonly name: 'bookings_cancelled_by_id_idx_192cdc4a';
                   readonly prefix: 'bookings_cancelled_by_id_idx';
