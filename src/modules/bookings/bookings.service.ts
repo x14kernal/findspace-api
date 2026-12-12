@@ -1,11 +1,18 @@
 import { BadRequestError } from '../../errors/bad-request.error';
+import { ConflictError } from '../../errors/conflict.error';
 import { ERROR_CODES } from '../../i18n';
+import { db } from '../../prisma/db';
 import type { Booking, CreateBookingInput } from '../../types/booking.types';
-import { dayOfWeekOf, nowInTimezone } from '../../utils/date';
+import { dayOfWeekOf, nowInTimezone, toMinutes } from '../../utils/date';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
+import { hasOverlap } from '../room-unavailabilities/room-unavailabilities.rules';
 import { bookingsRepository } from './bookings.repository';
 
 const PENDING_BOOKING_MINUTES = 20;
+// 23505 is the Postgres code for a unique violation
+function isUniqueViolation(error: unknown): boolean {
+  return (error as { sqlState?: string } | null)?.sqlState === '23505';
+}
 
 export const bookingsService = {
   async create(customerId: string, data: CreateBookingInput): Promise<Booking> {
@@ -31,12 +38,60 @@ export const bookingsService = {
       );
     }
 
-    const booking = await bookingsRepository.create({
-      ...data,
-      roomId: room.id,
-      userId: customerId,
-      expiresAt: new Date(Date.now() + PENDING_BOOKING_MINUTES * 60_000),
-    });
-    return booking;
+    if (await hasOverlap(room.id, { dayDate: data.date, startAt: data.startAt, endAt })) {
+      throw new ConflictError(
+        'This room is blocked for this period.',
+        ERROR_CODES.BOOKING_ROOM_BLOCKED,
+      );
+    }
+
+    const pendingMinutes =
+      data.date === todayDate
+        ? Math.min(PENDING_BOOKING_MINUTES, toMinutes(data.startAt) - toMinutes(nowTime))
+        : PENDING_BOOKING_MINUTES;
+
+    try {
+      return await db.transaction(async (tx) => {
+        await bookingsRepository.cancelExpiredPendingBySlot(
+          room.id,
+          data.date,
+          data.startAt,
+          new Date(),
+          tx,
+        );
+
+        const slotTaken = await bookingsRepository.findActiveBySlot(
+          room.id,
+          data.date,
+          data.startAt,
+          tx,
+        );
+
+        if (slotTaken) {
+          throw new ConflictError(
+            'This booking slot is already taken.',
+            ERROR_CODES.BOOKING_SLOT_TAKEN,
+          );
+        }
+
+        return await bookingsRepository.create(
+          {
+            ...data,
+            roomId: room.id,
+            userId: customerId,
+            expiresAt: new Date(Date.now() + pendingMinutes * 60_000),
+          },
+          tx,
+        );
+      });
+    } catch (error) {
+      if (isUniqueViolation(error)) {
+        throw new ConflictError(
+          'This booking slot is already taken.',
+          ERROR_CODES.BOOKING_SLOT_TAKEN,
+        );
+      }
+      throw error;
+    }
   },
 };

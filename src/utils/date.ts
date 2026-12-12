@@ -30,3 +30,8 @@ export function dayOfWeekOf(date: string): string {
   if (day === 0) return '7';
   return `${day}`;
 }
+
+export function toMinutes(time: string): number {
+  const [hours, minutes] = time.split(':').map(Number);
+  return hours! * 60 + minutes!;
+}

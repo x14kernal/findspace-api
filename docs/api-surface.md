@@ -21,7 +21,7 @@
 | GET    | `/rooms?country={countryCode}`                                               | Public                           | Filter rooms by country.                                                      | Done   |
 | GET    | `/rooms?sort=price_asc`                                                      | Public                           | Sort rooms by price from low to high.                                         | Done   |
 | GET    | `/rooms/{roomId}`                                                            | Public                           | View room details.                                                            | Done   |
-| POST   | `/bookings`                                                                  | Required (Customer)              | Create a booking.                                                             |        |
+| POST   | `/bookings`                                                                  | Required (Customer)              | Create a booking.                                                             | Done   |
 | GET    | `/me/bookings`                                                               | Required (Customer)              | List the current customer's bookings.                                         |        |
 | GET    | `/bookings/{bookingId}`                                                      | Required (Customer or Owner)     | View a booking the user is allowed to access.                                 |        |
 | PATCH  | `/bookings/{bookingId}/cancel`                                               | Required (Customer or Owner)     | Cancel a booking the user is allowed to cancel. Owners must provide a reason. |        |
