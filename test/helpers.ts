@@ -25,7 +25,7 @@ export const deleteBookings = async () => {
 
 export const validBookingBody = (roomId: string, overrides: Record<string, unknown> = {}) => ({
   roomId,
-  date: '2099-01-01',
+  date: '2099-01-05',
   startAt: '10:00',
   customerPhoneNumber: '+201001234567',
   ...overrides,
