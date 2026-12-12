@@ -27,4 +27,6 @@ export const PATHS = {
   publicRoom: (id: string) => `/api/rooms/${id}`,
   roomUnavailabilityItem: (roomId: string, id: string) =>
     `/api/owner/rooms/${roomId}/unavailability/${id}`,
+
+  bookings: '/api/bookings',
 };

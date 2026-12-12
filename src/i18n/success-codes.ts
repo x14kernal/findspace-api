@@ -42,6 +42,10 @@ export const SUCCESS_CODES = {
 
   // Feature
   FEATURES_FETCHED: 'FEATURES_FETCHED',
+
+  // Booking
+  BOOKING_CREATED: 'BOOKING_CREATED',
+  BOOKING_FETCHED: 'BOOKING_FETCHED',
 } as const;
 
 export type SuccessCode = (typeof SUCCESS_CODES)[keyof typeof SUCCESS_CODES];

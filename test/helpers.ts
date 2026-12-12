@@ -11,6 +11,25 @@ import { PATHS } from './constants';
 const createdEmails: string[] = [];
 const createdTokens: string[] = [];
 const createdWorkspaces: string[] = [];
+const createdBookings: string[] = [];
+
+export const trackBooking = (id: string) => {
+  createdBookings.push(id);
+};
+
+export const deleteBookings = async () => {
+  for (const id of createdBookings) {
+    await db.orm.public.Booking.where({ id }).delete();
+  }
+};
+
+export const validBookingBody = (roomId: string, overrides: Record<string, unknown> = {}) => ({
+  roomId,
+  date: '2099-01-01',
+  startAt: '10:00',
+  customerPhoneNumber: '+201001234567',
+  ...overrides,
+});
 
 export const newEmail = () => {
   const email = `test-${Date.now()}-${Math.random().toString(36).slice(2)}@example.com`;
@@ -167,6 +186,8 @@ export const cleanup = async () => {
     const data = await authRepository.findToken(hashToken(token));
     if (data) await authRepository.deleteFamily(data.familyId);
   }
+
+  await deleteBookings();
   await deleteWorkspacesAndLocations();
   await deleteCreatedUsers();
 };
