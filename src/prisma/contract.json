@@ -2185,6 +2185,17 @@
               "indexes": [
                 {
                   "columns": [
+                    "room_id",
+                    "date",
+                    "start_at"
+                  ],
+                  "name": "bookings_active_slot_unique_1b7b65f4",
+                  "prefix": "bookings_active_slot_unique",
+                  "unique": true,
+                  "where": "status <> 'cancelled'"
+                },
+                {
+                  "columns": [
                     "cancelled_by_id"
                   ],
                   "name": "bookings_cancelled_by_id_idx_192cdc4a",
@@ -2221,15 +2232,7 @@
                   "id"
                 ]
               },
-              "uniques": [
-                {
-                  "columns": [
-                    "room_id",
-                    "date",
-                    "start_at"
-                  ]
-                }
-              ]
+              "uniques": []
             },
             "countries": {
               "columns": {
@@ -3745,7 +3748,7 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "ecac4fe925045c1c16441579ec537ebf1acf59ce86eada6b7c193b06e388a8ff"
+    "storageHash": "b3968d31e3653c02153e885b3b9d6643ae0d321c454bba15852b192b4f167258"
   },
   "execution": {
     "executionHash": "3dcfd70e04a08b585ca5c767adacb14a39531e9144aeacb4eaf1747c7729dd3e",

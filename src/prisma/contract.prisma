@@ -121,7 +121,7 @@ model Location {
   @@check(expression: sql`latitude BETWEEN -90 AND 90`, name: "locations_latitude_range")
   @@map("locations")
 }
-
+  
 // -----------------------------------------------------------------------------
 // Workspace group
 // -----------------------------------------------------------------------------
@@ -315,8 +315,13 @@ model Booking {
   cancelledBy         User?                  @relation("BookingCancelledBy", fields: [cancelledById], references: [id], onDelete: SetNull)
 
   // Blocks the same start TimeString only, not overlapping bookings.
-  @@unique([roomId, date, startAt])
   @@index([date])
+  @@index(
+    [roomId, date, startAt],
+    unique: true,
+    where: sql`status <> 'cancelled'`,
+    name: "bookings_active_slot_unique"
+  )
   @@map("bookings")
 }
 
