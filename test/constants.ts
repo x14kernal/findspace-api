@@ -29,4 +29,5 @@ export const PATHS = {
     `/api/owner/rooms/${roomId}/unavailability/${id}`,
 
   bookings: '/api/bookings',
+  myBookings: '/api/me/bookings',
 };

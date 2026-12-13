@@ -1,0 +1,70 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { PATHS } from '../constants';
+import {
+  addRoom,
+  addWorkspace,
+  authed,
+  cleanup,
+  loginUser,
+  trackBooking,
+  validAvailabilityBody,
+  validBookingBody,
+} from '../helpers';
+import { redis } from '../../src/database/redis';
+
+beforeAll(() => redis.connect());
+afterAll(async () => {
+  await cleanup();
+  await redis.quit();
+});
+
+async function ownerWithOpenRoom() {
+  const owner = await loginUser('owner');
+  await addWorkspace(owner.accessToken);
+  await authed('put', PATHS.workspaceAvailability, owner.accessToken).send(validAvailabilityBody());
+  const room = await addRoom(owner.accessToken);
+  return { owner, room };
+}
+
+async function book(token: string, roomId: string, startAt: string) {
+  const res = await authed('post', PATHS.bookings, token).send({
+    ...validBookingBody(roomId),
+    startAt,
+  });
+  if (res.body.data) trackBooking(res.body.data.id);
+  expect(res.status).toBe(201);
+  return res.body.data;
+}
+
+describe('GET /me/bookings', () => {
+  it('shows only the bookings of this customer', async () => {
+    const { room } = await ownerWithOpenRoom();
+    const customerA = await loginUser();
+    const customerB = await loginUser();
+
+    const bookingA = await book(customerA.accessToken, room.id, '10:00');
+    await book(customerB.accessToken, room.id, '11:00');
+
+    const res = await authed('get', PATHS.myBookings, customerA.accessToken);
+
+    console.log(res.body);
+
+    expect(res.status).toBe(200);
+    expect(res.body.meta.total).toBe(1);
+    expect(res.body.data).toHaveLength(1);
+    expect(res.body.data[0]).toMatchObject({
+      id: bookingA.id,
+      startAt: '10:00',
+      roomName: room.name,
+      roomCode: room.code,
+    });
+  });
+
+  it('returns 403 for an owner', async () => {
+    const owner = await loginUser('owner');
+
+    const res = await authed('get', PATHS.myBookings, owner.accessToken);
+
+    expect(res.status).toBe(403);
+  });
+});

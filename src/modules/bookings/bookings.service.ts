@@ -2,7 +2,7 @@ import { BadRequestError } from '../../errors/bad-request.error';
 import { ConflictError } from '../../errors/conflict.error';
 import { ERROR_CODES } from '../../i18n';
 import { db } from '../../prisma/db';
-import type { Booking, CreateBookingInput } from '../../types/booking.types';
+import type { Booking, CreateBookingInput, MineBookings } from '../../types/booking.types';
 import { dayOfWeekOf, nowInTimezone, toMinutes } from '../../utils/date';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
 import { hasOverlap } from '../room-unavailabilities/room-unavailabilities.rules';
@@ -15,6 +15,15 @@ function isUniqueViolation(error: unknown): boolean {
 }
 
 export const bookingsService = {
+  async getMine(customerId: string, page: number, limit: number): Promise<MineBookings> {
+    const [bookings, total] = await Promise.all([
+      bookingsRepository.findBookingsForCustomer(customerId, page, limit),
+      bookingsRepository.countBookingsForCustomer(customerId),
+    ]);
+
+    return { bookings, page, total, limit };
+  },
+
   async create(customerId: string, data: CreateBookingInput): Promise<Booking> {
     const room = await publicRoomsService.getOne(data.roomId);
     const { todayDate, nowTime } = nowInTimezone(room.workspace.timezone);
