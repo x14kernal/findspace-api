@@ -11,6 +11,7 @@ import {
   validBookingBody,
 } from '../helpers';
 import { redis } from '../../src/database/redis';
+import { db } from '../../src/prisma/db';
 
 beforeAll(() => redis.connect());
 afterAll(async () => {
@@ -47,8 +48,6 @@ describe('GET /me/bookings', () => {
 
     const res = await authed('get', PATHS.myBookings, customerA.accessToken);
 
-    console.log(res.body);
-
     expect(res.status).toBe(200);
     expect(res.body.meta.total).toBe(1);
     expect(res.body.data).toHaveLength(1);
@@ -66,5 +65,25 @@ describe('GET /me/bookings', () => {
     const res = await authed('get', PATHS.myBookings, owner.accessToken);
 
     expect(res.status).toBe(403);
+  });
+
+  it('shows an expired pending booking as cancelled', async () => {
+    const { room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+
+    // make it expired: 1 minute ago
+    await db.orm.public.Booking.where({ id: booking.id }).update({
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+
+    const res = await authed('get', PATHS.myBookings, customer.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data[0].status).toBe('cancelled');
+
+    // the GET did not change the row
+    const row = await db.orm.public.Booking.where({ id: booking.id }).first();
+    expect(row?.status).toBe('pending');
   });
 });

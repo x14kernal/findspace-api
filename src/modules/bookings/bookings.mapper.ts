@@ -6,6 +6,7 @@ import type {
   MineBookings,
   MineBookingsResponse,
 } from '../../types/booking.types';
+import { getEffectiveStatus } from './bookings.rules';
 
 export function toBookingResponse(booking: Booking): BookingResponse {
   return {
@@ -14,7 +15,7 @@ export function toBookingResponse(booking: Booking): BookingResponse {
     date: booking.date,
     startAt: booking.startAt.slice(0, 5),
     customerPhoneNumber: booking.customerPhoneNumber,
-    status: booking.status,
+    status: getEffectiveStatus(booking, new Date()),
     createdAt: booking.createdAt.toISOString(),
     expiresAt: booking.expiresAt.toISOString(),
   };
