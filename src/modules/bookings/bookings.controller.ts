@@ -1,7 +1,11 @@
 import type { Request, Response } from 'express';
 import { bookingsService } from './bookings.service';
 import { sendSuccess, sendSuccessWithMeta } from '../../responses/response-helpers';
-import { toBookingResponse, toMineBookingsResponse } from './bookings.mapper';
+import {
+  toBookingResponse,
+  toMineBookingResponse,
+  toMineBookingsResponse,
+} from './bookings.mapper';
 import { SUCCESS_CODES } from '../../i18n';
 import type { ListBookingQuery } from '../../types/booking.types';
 
@@ -19,5 +23,13 @@ export const bookingsController = {
     const data = await bookingsService.getMine(req.user!.id, page, limit);
     const { bookings, ...rest } = toMineBookingsResponse(data);
     sendSuccessWithMeta(res, bookings, rest, { status: 200, code: SUCCESS_CODES.BOOKINGS_FETCHED });
+  },
+
+  async getOneMine(req: Request, res: Response) {
+    const data = await bookingsService.getOneMine(req.user!.id, res.locals.params.bookingId);
+    sendSuccess(res, toMineBookingResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_FETCHED,
+    });
   },
 };

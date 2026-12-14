@@ -15,7 +15,7 @@ router.use('/auth', authRouter);
 router.use('/countries', countriesRouter);
 router.use('/features', featuresRouter);
 router.use('/rooms', pubRoomsRouter);
-router.use('/bookings', bookingsRouter);
+router.use(bookingsRouter);
 
 router.use('/owner/workspace', workspacesRouter);
 router.use('/owner/rooms', roomsRouter);

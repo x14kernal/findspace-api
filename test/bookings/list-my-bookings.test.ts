@@ -87,3 +87,31 @@ describe('GET /me/bookings', () => {
     expect(row?.status).toBe('pending');
   });
 });
+
+describe('GET /me/bookings/:bookingId', () => {
+  it('returns the customer their own booking', async () => {
+    const { room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+
+    const res = await authed('get', PATHS.booking(booking.id), customer.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      id: booking.id,
+      roomName: room.name,
+      roomCode: room.code,
+    });
+  });
+
+  it("returns 404 for another customer's booking", async () => {
+    const { room } = await ownerWithOpenRoom();
+    const customerA = await loginUser();
+    const customerB = await loginUser();
+    const bookingA = await book(customerA.accessToken, room.id, '10:00');
+
+    const res = await authed('get', PATHS.booking(bookingA.id), customerB.accessToken);
+
+    expect(res.status).toBe(404);
+  });
+});

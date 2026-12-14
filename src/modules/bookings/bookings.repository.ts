@@ -20,6 +20,12 @@ export const bookingsRepository = {
     return items;
   },
 
+  findByIdForCustomer(customerId: string, bookingId: string, client: DbClient = db) {
+    return client.orm.public.Booking.where({ userId: customerId, id: bookingId })
+      .include('room')
+      .first();
+  },
+
   async countBookingsForCustomer(customerId: string, client: DbClient = db) {
     const result = await client.orm.public.Booking.where({ userId: customerId }).aggregate(
       (agg) => ({ total: agg.count() }),

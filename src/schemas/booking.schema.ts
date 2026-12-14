@@ -1,5 +1,7 @@
 import z from 'zod';
 
+export const bookingIdParamSchema = z.object({ bookingId: z.uuid() });
+
 export const createBookingSchema = z.object({
   roomId: z.uuid(),
   date: z.iso.date(),
