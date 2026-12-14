@@ -68,4 +68,30 @@ export const bookingsRepository = {
     if (!updated) return null;
     return bookingsRepository.findByIdForCustomer(customerId, bookingId, client);
   },
+
+  async findBookingsForOwner(
+    ownerId: string,
+    page: number,
+    limit: number,
+    client: DbClient = db,
+  ): Promise<BookingWithRoom[]> {
+    const items = await client.orm.public.Booking.where((b) =>
+      b.room.some((r) => r.workspace.some({ ownerId })),
+    )
+      .include('room')
+      .orderBy([(b) => b.createdAt.desc(), (b) => b.id.desc()])
+      .limit(limit)
+      .offset((page - 1) * limit)
+      .all()
+      .toArray();
+
+    return items;
+  },
+
+  async countBookingsForOwner(ownerId: string, client: DbClient = db) {
+    const result = await client.orm.public.Booking.where((b) =>
+      b.room.some((r) => r.workspace.some({ ownerId })),
+    ).aggregate((agg) => ({ total: agg.count() }));
+    return result.total;
+  },
 };

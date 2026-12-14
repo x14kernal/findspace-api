@@ -2,9 +2,9 @@ import type {
   Booking,
   BookingResponse,
   BookingWithRoom,
-  MineBookingListItem,
-  MineBookings,
-  MineBookingsResponse,
+  BookingWithRoomResponse,
+  BookingsPage,
+  BookingsPageResponse,
 } from '../../types/booking.types';
 import { getEffectiveStatus } from './bookings.rules';
 
@@ -21,7 +21,7 @@ export function toBookingResponse(booking: Booking): BookingResponse {
   };
 }
 
-export function toMineBookingResponse(booking: BookingWithRoom): MineBookingListItem {
+export function toBookingWithRoomResponse(booking: BookingWithRoom): BookingWithRoomResponse {
   return {
     roomCode: booking.room.code,
     roomName: booking.room.name,
@@ -29,9 +29,9 @@ export function toMineBookingResponse(booking: BookingWithRoom): MineBookingList
   };
 }
 
-export function toMineBookingsResponse(data: MineBookings): MineBookingsResponse {
+export function toBookingsPageResponse(data: BookingsPage): BookingsPageResponse {
   return {
-    bookings: data.bookings.map((b) => toMineBookingResponse(b)),
+    bookings: data.bookings.map((b) => toBookingWithRoomResponse(b)),
     limit: data.limit,
     page: data.page,
     total: data.total,

@@ -45,20 +45,23 @@ export type BookingResponse = {
 
 export type ListBookingQuery = z.infer<typeof listBookingQuerySchema>;
 
-export type MineBookingListItem = BookingResponse & { roomName: string | null; roomCode: string };
+export type BookingWithRoomResponse = BookingResponse & {
+  roomName: string | null;
+  roomCode: string;
+};
 
 // full database row (what the service returns)
 export type BookingWithRoom = Booking & { room: Room };
 
-export type MineBookings = {
+export type BookingsPage = {
   bookings: BookingWithRoom[];
   page: number;
   limit: number;
   total: number;
 };
 
-export type MineBookingsResponse = {
-  bookings: MineBookingListItem[];
+export type BookingsPageResponse = {
+  bookings: BookingWithRoomResponse[];
   page: number;
   limit: number;
   total: number;
