@@ -1,5 +1,6 @@
 import z from 'zod';
-import { timeSchema } from './common';
+
+export const bookingIdParamSchema = z.object({ bookingId: z.uuid() });
 
 export const createBookingSchema = z.object({
   roomId: z.uuid(),
@@ -9,4 +10,9 @@ export const createBookingSchema = z.object({
     .string()
     .trim()
     .regex(/^\+[1-9]\d{7,14}$/),
+});
+
+export const listBookingQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(20).default(20),
 });

@@ -1,4 +1,12 @@
-import type { Booking, BookingResponse } from '../../types/booking.types';
+import type {
+  Booking,
+  BookingResponse,
+  BookingWithRoom,
+  MineBookingListItem,
+  MineBookings,
+  MineBookingsResponse,
+} from '../../types/booking.types';
+import { getEffectiveStatus } from './bookings.rules';
 
 export function toBookingResponse(booking: Booking): BookingResponse {
   return {
@@ -7,14 +15,25 @@ export function toBookingResponse(booking: Booking): BookingResponse {
     date: booking.date,
     startAt: booking.startAt.slice(0, 5),
     customerPhoneNumber: booking.customerPhoneNumber,
-    status: booking.status,
+    status: getEffectiveStatus(booking, new Date()),
     createdAt: booking.createdAt.toISOString(),
     expiresAt: booking.expiresAt.toISOString(),
   };
 }
 
-export function toBookingsResponse(items: Booking[]): { bookings: BookingResponse[] } {
+export function toMineBookingResponse(booking: BookingWithRoom): MineBookingListItem {
   return {
-    bookings: items.map((i) => toBookingResponse(i)),
+    roomCode: booking.room.code,
+    roomName: booking.room.name,
+    ...toBookingResponse(booking),
+  };
+}
+
+export function toMineBookingsResponse(data: MineBookings): MineBookingsResponse {
+  return {
+    bookings: data.bookings.map((b) => toMineBookingResponse(b)),
+    limit: data.limit,
+    page: data.page,
+    total: data.total,
   };
 }

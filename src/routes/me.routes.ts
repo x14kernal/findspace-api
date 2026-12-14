@@ -7,22 +7,22 @@ import { uploadImage } from '../middleware/upload';
 
 const router = Router();
 
-router.get('/me', authenticate, usersController.getMe);
+router.get('/', authenticate, usersController.getMe);
 
 router.post(
-  '/me/profile',
+  '/profile',
   authenticate,
   validateRequest(createProfileSchema),
   usersController.createProfile,
 );
 
 router.patch(
-  '/me/profile',
+  '/profile',
   authenticate,
   validateRequest(updateProfileSchema),
   usersController.updateProfile,
 );
 
-router.put('/me/avatar', authenticate, uploadImage, usersController.updateAvatar);
+router.put('/avatar', authenticate, uploadImage, usersController.updateAvatar);
 
 export default router;

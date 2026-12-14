@@ -1,16 +1,48 @@
 import { db } from '../../prisma/db';
-import type { CreateBookingRow } from '../../types/booking.types';
+import type { BookingWithRoom, CreateBookingRow } from '../../types/booking.types';
 import type { DbClient } from '../../types/common';
 
 export const bookingsRepository = {
+  async findBookingsForCustomer(
+    customerId: string,
+    page: number,
+    limit: number,
+    client: DbClient = db,
+  ): Promise<BookingWithRoom[]> {
+    const items = await client.orm.public.Booking.where({ userId: customerId })
+      .include('room')
+      .orderBy([(b) => b.createdAt.desc(), (b) => b.id.desc()])
+      .limit(limit)
+      .offset((page - 1) * limit)
+      .all()
+      .toArray();
+
+    return items;
+  },
+
+  findByIdForCustomer(customerId: string, bookingId: string, client: DbClient = db) {
+    return client.orm.public.Booking.where({ userId: customerId, id: bookingId })
+      .include('room')
+      .first();
+  },
+
+  async countBookingsForCustomer(customerId: string, client: DbClient = db) {
+    const result = await client.orm.public.Booking.where({ userId: customerId }).aggregate(
+      (agg) => ({ total: agg.count() }),
+    );
+    return result.total;
+  },
+
   create(data: CreateBookingRow, client: DbClient = db) {
     return client.orm.public.Booking.create(data);
   },
+
   findActiveBySlot(roomId: string, date: string, startAt: string, client: DbClient = db) {
     return client.orm.public.Booking.where({ roomId, date, startAt })
       .where((b) => b.status.neq('cancelled'))
       .first();
   },
+
   cancelExpiredPendingBySlot(
     roomId: string,
     date: string,

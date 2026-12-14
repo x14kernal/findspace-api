@@ -3,12 +3,33 @@ import { authenticate } from '../middleware/authenticate';
 import { authorize } from '../middleware/authorize';
 import { validateRequest } from '../middleware/validate-request';
 import { bookingsController } from '../modules/bookings/bookings.controller';
-import { createBookingSchema } from '../schemas/booking.schema';
+import {
+  bookingIdParamSchema,
+  createBookingSchema,
+  listBookingQuerySchema,
+} from '../schemas/booking.schema';
 
 const router = Router();
 
+// Cutomer bookings routes
+router.get(
+  '/me/bookings',
+  authenticate,
+  authorize('customer'),
+  validateRequest(listBookingQuerySchema, 'query'),
+  bookingsController.listMine,
+);
+
+router.get(
+  '/me/bookings/:bookingId',
+  authenticate,
+  authorize('customer'),
+  validateRequest(bookingIdParamSchema, 'params'),
+  bookingsController.getOneMine,
+);
+
 router.post(
-  '/',
+  '/me/bookings',
   authenticate,
   authorize('customer'),
   validateRequest(createBookingSchema),
