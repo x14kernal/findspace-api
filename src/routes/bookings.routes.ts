@@ -44,4 +44,13 @@ router.patch(
   bookingsController.cancelMine,
 );
 
+// Owner bookings routes
+router.get(
+  '/owner/bookings',
+  authenticate,
+  authorize('owner'),
+  validateRequest(listBookingQuerySchema, 'query'),
+  bookingsController.listForOwner,
+);
+
 export default router;

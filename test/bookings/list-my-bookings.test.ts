@@ -165,3 +165,46 @@ describe('PATCH /me/bookings/:bookingId/cancel', () => {
     expect(res.status).toBe(400);
   });
 });
+
+describe('GET /owner/bookings', () => {
+  it('shows the owner all bookings of their rooms only', async () => {
+    // owner A: 2 rooms
+    const { owner, room: room1 } = await ownerWithOpenRoom();
+    const room2 = await addRoom(owner.accessToken, { code: 'Z-2' });
+    // owner B: 1 room
+    const { room: otherRoom } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+
+    // 2 bookings in each room of owner A
+    const b1 = await book(customer.accessToken, room1.id, '10:00');
+    const b2 = await book(customer.accessToken, room1.id, '11:00');
+    const b3 = await book(customer.accessToken, room2.id, '10:00');
+    const b4 = await book(customer.accessToken, room2.id, '11:00');
+    // 1 booking for owner B
+    await book(customer.accessToken, otherRoom.id, '10:00');
+
+    const res = await authed('get', PATHS.ownerBookings, owner.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.meta.total).toBe(4);
+    // newest first
+    expect(res.body.data.map((b: { id: string }) => b.id)).toEqual([b4.id, b3.id, b2.id, b1.id]);
+    expect(res.body.data[0]).toMatchObject({
+      roomName: room2.name,
+      customerPhoneNumber: '+201001234567',
+    });
+
+    // page 2 with 3 per page has 1 booking
+    const page2 = await authed('get', `${PATHS.ownerBookings}?limit=3&page=2`, owner.accessToken);
+    expect(page2.body.data).toHaveLength(1);
+    expect(page2.body.meta.total).toBe(4);
+  }, 60000);
+
+  it('returns 403 for a customer', async () => {
+    const customer = await loginUser();
+
+    const res = await authed('get', PATHS.ownerBookings, customer.accessToken);
+
+    expect(res.status).toBe(403);
+  });
+});
