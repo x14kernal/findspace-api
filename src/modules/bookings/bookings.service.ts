@@ -9,10 +9,12 @@ import type {
   CreateBookingInput,
   MineBookings,
 } from '../../types/booking.types';
-import { dayOfWeekOf, nowInTimezone, toMinutes } from '../../utils/date';
+import { dayOfWeekOf, getDateInTimezone, nowInTimezone, toMinutes } from '../../utils/date';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
 import { hasOverlap } from '../room-unavailabilities/room-unavailabilities.rules';
+import { workspacesService } from '../workspaces/workspaces.service';
 import { bookingsRepository } from './bookings.repository';
+import { getEffectiveStatus } from './bookings.rules';
 
 const PENDING_BOOKING_MINUTES = 20;
 // 23505 is the Postgres code for a unique violation
@@ -38,6 +40,42 @@ export const bookingsService = {
     }
 
     return booking;
+  },
+
+  async cancelMine(customerId: string, bookingId: string): Promise<BookingWithRoom> {
+    const booking = await bookingsRepository.findByIdForCustomer(customerId, bookingId);
+
+    if (!booking) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    if (getEffectiveStatus(booking, new Date()) === 'cancelled') {
+      throw new ConflictError(
+        'The booking is already cancelled or exipred.',
+        ERROR_CODES.BOOKING_ALREADY_CANCELLED_OR_EXPIRED,
+      );
+    }
+
+    const { workspace } = await publicRoomsService.getOne(booking.roomId);
+    const { todayDate, nowTime } = nowInTimezone(workspace.timezone);
+
+    if (
+      booking.date < todayDate ||
+      (booking.date === todayDate && booking.startAt.slice(0, 5) <= nowTime)
+    ) {
+      throw new BadRequestError(
+        'The booking is already started.',
+        ERROR_CODES.BOOKING_ALREADY_STARTED,
+      );
+    }
+
+    const updated = await bookingsRepository.cancel(customerId, booking.id, new Date());
+
+    if (!updated) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    return updated;
   },
 
   async create(customerId: string, data: CreateBookingInput): Promise<Booking> {

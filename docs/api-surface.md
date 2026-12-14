@@ -17,7 +17,7 @@
 | POST   | `/me/bookings`                                                               | Required (Customer)              | Create a booking.                                                             | Done   |
 | GET    | `/me/bookings`                                                               | Required (Customer)              | List the current customer's bookings.                                         | Done   |
 | GET    | `/me/bookings/{bookingId}`                                                   | Required (customer)              | View a booking the user is allowed to access.                                 | Done   |
-| PATCH  | `/me/bookings/{bookingId}/cancel`                                            | Required (Customer)              | Cancel a booking the user is allowed to cancel. Owners must provide a reason. |        |
+| PATCH  | `/me/bookings/{bookingId}/cancel`                                            | Required (Customer)              | Cancel a booking the user is allowed to cancel. Owners must provide a reason. | Done   |
 | GET    | `/countries`                                                                 | Public                           | List available countries.                                                     | Done   |
 | GET    | `/features`                                                                  | Public                           | List available room features.                                                 | Done   |
 | GET    | `/rooms`                                                                     | Public                           | List rooms.                                                                   | Done   |

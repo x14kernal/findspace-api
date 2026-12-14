@@ -32,4 +32,12 @@ export const bookingsController = {
       code: SUCCESS_CODES.BOOKING_FETCHED,
     });
   },
+
+  async cancelMine(req: Request, res: Response) {
+    const data = await bookingsService.cancelMine(req.user!.id, res.locals.params.bookingId);
+    sendSuccess(res, toMineBookingResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_CANCELLED,
+    });
+  },
 };

@@ -36,4 +36,12 @@ router.post(
   bookingsController.create,
 );
 
+router.patch(
+  '/me/bookings/:bookingId/cancel',
+  authenticate,
+  authorize('customer'),
+  validateRequest(bookingIdParamSchema, 'params'),
+  bookingsController.cancelMine,
+);
+
 export default router;
