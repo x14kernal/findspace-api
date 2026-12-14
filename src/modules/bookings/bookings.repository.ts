@@ -54,4 +54,18 @@ export const bookingsRepository = {
       .where((b) => b.expiresAt.lt(now))
       .updateAndCount({ status: 'cancelled', cancelledAt: now });
   },
+
+  async cancel(customerId: string, bookingId: string, now: Date, client: DbClient = db) {
+    const updated = await client.orm.public.Booking.where({
+      id: bookingId,
+      userId: customerId,
+    }).update({
+      status: 'cancelled',
+      cancelledAt: now,
+      cancelledById: customerId,
+    });
+
+    if (!updated) return null;
+    return bookingsRepository.findByIdForCustomer(customerId, bookingId, client);
+  },
 };

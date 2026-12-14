@@ -17,7 +17,7 @@ beforeAll(() => redis.connect());
 afterAll(async () => {
   await cleanup();
   await redis.quit();
-});
+}, 30000);
 
 async function ownerWithOpenRoom() {
   const owner = await loginUser('owner');
@@ -113,5 +113,55 @@ describe('GET /me/bookings/:bookingId', () => {
     const res = await authed('get', PATHS.booking(bookingA.id), customerB.accessToken);
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe('PATCH /me/bookings/:bookingId/cancel', () => {
+  // make one customer with one booking
+  async function customerWithBooking() {
+    const { room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+    return { room, customer, booking };
+  }
+
+  it('cancels the booking and frees the slot', async () => {
+    const { room, customer, booking } = await customerWithBooking();
+
+    const res = await authed('patch', PATHS.cancelBooking(booking.id), customer.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('cancelled');
+
+    // the same time can be booked again
+    const d = await book(customer.accessToken, room.id, '10:00');
+  });
+
+  it("returns 404 for another customer's booking", async () => {
+    const { booking } = await customerWithBooking();
+    const other = await loginUser();
+
+    const res = await authed('patch', PATHS.cancelBooking(booking.id), other.accessToken);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 409 when cancelled two times', async () => {
+    const { customer, booking } = await customerWithBooking();
+    await authed('patch', PATHS.cancelBooking(booking.id), customer.accessToken);
+
+    const res = await authed('patch', PATHS.cancelBooking(booking.id), customer.accessToken);
+
+    expect(res.status).toBe(409);
+  });
+
+  it('returns 400 when the booking already started', async () => {
+    const { customer, booking } = await customerWithBooking();
+    // move the booking to the past
+    await db.orm.public.Booking.where({ id: booking.id }).update({ date: '2000-01-01' });
+
+    const res = await authed('patch', PATHS.cancelBooking(booking.id), customer.accessToken);
+
+    expect(res.status).toBe(400);
   });
 });
