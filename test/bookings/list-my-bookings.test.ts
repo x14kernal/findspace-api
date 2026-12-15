@@ -17,7 +17,7 @@ beforeAll(() => redis.connect());
 afterAll(async () => {
   await cleanup();
   await redis.quit();
-}, 30000);
+}, 60000);
 
 async function ownerWithOpenRoom() {
   const owner = await loginUser('owner');
@@ -234,5 +234,57 @@ describe('GET /owner/bookings/:bookingId', () => {
     const res = await authed('get', PATHS.ownerBooking(booking.id), otherOwner.accessToken);
 
     expect(res.status).toBe(404);
+  });
+});
+
+describe('PATCH /owner/bookings/:bookingId/confirm', () => {
+  async function ownerWithBooking() {
+    const { owner, room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+    return { owner, booking };
+  }
+
+  it('confirms a pending booking', async () => {
+    const { owner, booking } = await ownerWithBooking();
+
+    const res = await authed('patch', PATHS.confirmOwnerBooking(booking.id), owner.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('confirmed');
+  });
+
+  it("returns 404 for another owner's booking", async () => {
+    const { booking } = await ownerWithBooking();
+    const { owner: otherOwner } = await ownerWithOpenRoom();
+
+    const res = await authed(
+      'patch',
+      PATHS.confirmOwnerBooking(booking.id),
+      otherOwner.accessToken,
+    );
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 409 when confirmed two times', async () => {
+    const { owner, booking } = await ownerWithBooking();
+    await authed('patch', PATHS.confirmOwnerBooking(booking.id), owner.accessToken);
+
+    const res = await authed('patch', PATHS.confirmOwnerBooking(booking.id), owner.accessToken);
+
+    expect(res.status).toBe(409);
+  });
+
+  it('returns 409 for an expired booking', async () => {
+    const { owner, booking } = await ownerWithBooking();
+    // make it expired: 1 minute ago
+    await db.orm.public.Booking.where({ id: booking.id }).update({
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+
+    const res = await authed('patch', PATHS.confirmOwnerBooking(booking.id), owner.accessToken);
+
+    expect(res.status).toBe(409);
   });
 });

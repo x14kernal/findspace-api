@@ -48,7 +48,7 @@
 | PUT    | `/owner/rooms/{roomId}/features`                                             | Required (Owner)                 | Sync the features assigned to a room.                                         | Done   |
 | GET    | `/owner/bookings`                                                            | Required (Owner)                 | List bookings for the owner's workspace.                                      | Done   |
 | GET    | `/owner/bookings/{bookingId}`                                                | Required (Owner)                 | View a booking for the owner's workspace.                                     | Done   |
-| PATCH  | `/owner/bookings/{bookingId}/confirm`                                        | Required (Owner)                 | Confirm a pending booking for the owner's workspace.                          |        |
+| PATCH  | `/owner/bookings/{bookingId}/confirm`                                        | Required (Owner)                 | Confirm a pending booking for the owner's workspace.                          | Done   |
 | PATCH  | `/owner/bookings/{bookingId}/cancel`                                         | Required (Owner)                 | Owners must provide a reason.                                                 |        |
 | GET    | `/admin/users`                                                               | Required (Admin)                 | List users.                                                                   |        |
 | GET    | `/admin/users/{userId}`                                                      | Required (Admin)                 | View a user's details.                                                        |        |

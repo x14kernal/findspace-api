@@ -55,4 +55,12 @@ export const bookingsController = {
       code: SUCCESS_CODES.BOOKING_FETCHED,
     });
   },
+
+  async confirmForOwner(req: Request, res: Response) {
+    const data = await bookingsService.confirmForOwner(req.user!.id, res.locals.params.bookingId);
+    sendSuccess(res, toBookingWithRoomResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_CONFIRMED,
+    });
+  },
 };

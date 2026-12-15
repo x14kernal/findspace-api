@@ -101,4 +101,16 @@ export const bookingsRepository = {
       .include('room')
       .first();
   },
+
+  async confirmForOwner(ownerId: string, bookingId: string, now: Date, client: DbClient = db) {
+    const updated = await client.orm.public.Booking.where({ id: bookingId })
+      .where((b) => b.room.some((r) => r.workspace.some({ ownerId })))
+      .update({
+        status: 'confirmed',
+        confirmedAt: now,
+      });
+
+    if (!updated) return null;
+    return bookingsRepository.findByIdForOwner(ownerId, bookingId, client);
+  },
 };
