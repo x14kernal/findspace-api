@@ -16,3 +16,7 @@ export const listBookingQuerySchema = z.object({
   page: z.coerce.number().int().min(1).default(1),
   limit: z.coerce.number().int().min(1).max(20).default(20),
 });
+
+export const cancelBookingByOwnerSchema = z.object({
+  reason: z.string().trim().min(1).max(500),
+});

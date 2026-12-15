@@ -288,3 +288,62 @@ describe('PATCH /owner/bookings/:bookingId/confirm', () => {
     expect(res.status).toBe(409);
   });
 });
+
+describe('PATCH /owner/bookings/:bookingId/cancel', () => {
+  const body = { reason: 'Room is broken' };
+
+  async function ownerWithBooking() {
+    const { owner, room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+    return { owner, room, customer, booking };
+  }
+
+  it('cancels the booking and saves the reason', async () => {
+    const { owner, booking } = await ownerWithBooking();
+
+    const res = await authed('patch', PATHS.cancelOwnerBooking(booking.id), owner.accessToken).send(
+      body,
+    );
+
+    expect(res.status).toBe(200);
+    expect(res.body.data.status).toBe('cancelled');
+
+    const row = await db.orm.public.Booking.where({ id: booking.id }).first();
+    expect(row?.cancellationReason).toBe(body.reason);
+  });
+
+  it("returns 404 for another owner's booking", async () => {
+    const { booking } = await ownerWithBooking();
+    const { owner: otherOwner } = await ownerWithOpenRoom();
+
+    const res = await authed(
+      'patch',
+      PATHS.cancelOwnerBooking(booking.id),
+      otherOwner.accessToken,
+    ).send(body);
+
+    expect(res.status).toBe(404);
+  });
+
+  it('returns 400 without a reason', async () => {
+    const { owner, booking } = await ownerWithBooking();
+
+    const res = await authed('patch', PATHS.cancelOwnerBooking(booking.id), owner.accessToken).send(
+      {},
+    );
+
+    expect(res.status).toBe(400);
+  });
+
+  it('returns 409 when cancelled two times', async () => {
+    const { owner, booking } = await ownerWithBooking();
+    await authed('patch', PATHS.cancelOwnerBooking(booking.id), owner.accessToken).send(body);
+
+    const res = await authed('patch', PATHS.cancelOwnerBooking(booking.id), owner.accessToken).send(
+      body,
+    );
+
+    expect(res.status).toBe(409);
+  });
+});

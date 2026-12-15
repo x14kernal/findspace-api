@@ -63,4 +63,16 @@ export const bookingsController = {
       code: SUCCESS_CODES.BOOKING_CONFIRMED,
     });
   },
+
+  async cancelForOwner(req: Request, res: Response) {
+    const data = await bookingsService.cancelForOwner(
+      req.user!.id,
+      res.locals.params.bookingId,
+      req.body,
+    );
+    sendSuccess(res, toBookingWithRoomResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_CANCELLED,
+    });
+  },
 };
