@@ -2,6 +2,11 @@ import { db } from '../../prisma/db';
 import type { BookingWithRoom, CreateBookingRow } from '../../types/booking.types';
 import type { DbClient } from '../../types/common';
 
+const ownedByOwner = (ownerId: string) =>
+  db.orm.public.Booking.fragment((bookings) =>
+    bookings.where((b) => b.room.some((r) => r.workspace.some({ ownerId }))),
+  );
+
 export const bookingsRepository = {
   async findBookingsForCustomer(
     customerId: string,
@@ -75,9 +80,7 @@ export const bookingsRepository = {
     limit: number,
     client: DbClient = db,
   ): Promise<BookingWithRoom[]> {
-    const items = await client.orm.public.Booking.where((b) =>
-      b.room.some((r) => r.workspace.some({ ownerId })),
-    )
+    const items = await client.orm.public.Booking.with(ownedByOwner(ownerId))
       .include('room')
       .orderBy([(b) => b.createdAt.desc(), (b) => b.id.desc()])
       .limit(limit)
@@ -89,22 +92,22 @@ export const bookingsRepository = {
   },
 
   async countBookingsForOwner(ownerId: string, client: DbClient = db) {
-    const result = await client.orm.public.Booking.where((b) =>
-      b.room.some((r) => r.workspace.some({ ownerId })),
-    ).aggregate((agg) => ({ total: agg.count() }));
+    const result = await client.orm.public.Booking.with(ownedByOwner(ownerId)).aggregate((agg) => ({
+      total: agg.count(),
+    }));
     return result.total;
   },
 
   findByIdForOwner(ownerId: string, bookingId: string, client: DbClient = db) {
-    return client.orm.public.Booking.where({ id: bookingId })
-      .where((b) => b.room.some((r) => r.workspace.some({ ownerId })))
+    return client.orm.public.Booking.with(ownedByOwner(ownerId))
+      .where({ id: bookingId })
       .include('room')
       .first();
   },
 
   async confirmForOwner(ownerId: string, bookingId: string, now: Date, client: DbClient = db) {
-    const updated = await client.orm.public.Booking.where({ id: bookingId })
-      .where((b) => b.room.some((r) => r.workspace.some({ ownerId })))
+    const updated = await client.orm.public.Booking.with(ownedByOwner(ownerId))
+      .where({ id: bookingId })
       .update({
         status: 'confirmed',
         confirmedAt: now,
