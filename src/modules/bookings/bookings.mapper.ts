@@ -18,6 +18,7 @@ export function toBookingResponse(booking: Booking): BookingResponse {
     status: getEffectiveStatus(booking, new Date()),
     createdAt: booking.createdAt.toISOString(),
     expiresAt: booking.expiresAt.toISOString(),
+    cancellationReason: booking.cancellationReason,
   };
 }
 

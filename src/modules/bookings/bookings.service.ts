@@ -8,6 +8,7 @@ import type {
   BookingWithRoom,
   CreateBookingInput,
   BookingsPage,
+  CancelBookingByOwner,
 } from '../../types/booking.types';
 import { dayOfWeekOf, getDateInTimezone, nowInTimezone, toMinutes } from '../../utils/date';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
@@ -195,6 +196,51 @@ export const bookingsService = {
     }
 
     const updated = await bookingsRepository.confirmForOwner(ownerId, booking.id, new Date());
+
+    if (!updated) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    return updated;
+  },
+
+  async cancelForOwner(
+    ownerId: string,
+    bookingId: string,
+    { reason }: CancelBookingByOwner,
+  ): Promise<BookingWithRoom> {
+    const booking = await bookingsRepository.findByIdForOwner(ownerId, bookingId);
+
+    if (!booking) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    if (getEffectiveStatus(booking, new Date()) === 'cancelled') {
+      throw new ConflictError(
+        'The booking is already cancelled or exipred.',
+        ERROR_CODES.BOOKING_ALREADY_CANCELLED_OR_EXPIRED,
+      );
+    }
+
+    const { workspace } = await publicRoomsService.getOne(booking.roomId);
+    const { todayDate, nowTime } = nowInTimezone(workspace.timezone);
+
+    if (
+      booking.date < todayDate ||
+      (booking.date === todayDate && booking.startAt.slice(0, 5) <= nowTime)
+    ) {
+      throw new BadRequestError(
+        'The booking is already started.',
+        ERROR_CODES.BOOKING_ALREADY_STARTED,
+      );
+    }
+
+    const updated = await bookingsRepository.cancelForOwner(
+      ownerId,
+      booking.id,
+      new Date(),
+      reason,
+    );
 
     if (!updated) {
       throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);

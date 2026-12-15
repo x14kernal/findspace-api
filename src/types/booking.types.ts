@@ -1,5 +1,9 @@
 import type z from 'zod';
-import type { createBookingSchema, listBookingQuerySchema } from '../schemas/booking.schema';
+import type {
+  cancelBookingByOwnerSchema,
+  createBookingSchema,
+  listBookingQuerySchema,
+} from '../schemas/booking.schema';
 import type { Exact } from './common';
 import type { Room } from './room.types';
 
@@ -41,6 +45,7 @@ export type BookingResponse = {
   status: BookingStatus;
   expiresAt: string; // ISO text
   createdAt: string; // ISO text
+  cancellationReason: string | null;
 };
 
 export type ListBookingQuery = z.infer<typeof listBookingQuerySchema>;
@@ -66,3 +71,5 @@ export type BookingsPageResponse = {
   limit: number;
   total: number;
 };
+
+export type CancelBookingByOwner = z.infer<typeof cancelBookingByOwnerSchema>;

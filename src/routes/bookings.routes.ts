@@ -5,6 +5,7 @@ import { validateRequest } from '../middleware/validate-request';
 import { bookingsController } from '../modules/bookings/bookings.controller';
 import {
   bookingIdParamSchema,
+  cancelBookingByOwnerSchema,
   createBookingSchema,
   listBookingQuerySchema,
 } from '../schemas/booking.schema';
@@ -67,6 +68,15 @@ router.patch(
   authorize('owner'),
   validateRequest(bookingIdParamSchema, 'params'),
   bookingsController.confirmForOwner,
+);
+
+router.patch(
+  '/owner/bookings/:bookingId/cancel',
+  authenticate,
+  authorize('owner'),
+  validateRequest(bookingIdParamSchema, 'params'),
+  validateRequest(cancelBookingByOwnerSchema),
+  bookingsController.cancelForOwner,
 );
 
 export default router;

@@ -116,4 +116,24 @@ export const bookingsRepository = {
     if (!updated) return null;
     return bookingsRepository.findByIdForOwner(ownerId, bookingId, client);
   },
+
+  async cancelForOwner(
+    ownerId: string,
+    bookingId: string,
+    now: Date,
+    reason: string,
+    client: DbClient = db,
+  ) {
+    const updated = await client.orm.public.Booking.with(ownedByOwner(ownerId))
+      .where({ id: bookingId })
+      .update({
+        status: 'cancelled',
+        cancelledAt: now,
+        cancelledById: ownerId,
+        cancellationReason: reason,
+      });
+
+    if (!updated) return null;
+    return bookingsRepository.findByIdForOwner(ownerId, bookingId, client);
+  },
 };
