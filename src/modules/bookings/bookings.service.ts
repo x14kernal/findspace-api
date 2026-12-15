@@ -177,4 +177,29 @@ export const bookingsService = {
 
     return booking;
   },
+
+  async confirmForOwner(ownerId: string, bookingId: string): Promise<BookingWithRoom> {
+    const booking = await bookingsRepository.findByIdForOwner(ownerId, bookingId);
+
+    if (!booking) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    const bookingStatus = getEffectiveStatus(booking, new Date());
+
+    if (bookingStatus === 'cancelled' || bookingStatus === 'confirmed') {
+      throw new ConflictError(
+        'The booking is already cancelled or confirmed.',
+        ERROR_CODES.BOOKING_ALREADY_CONFIRMED_OR_EXPIRED,
+      );
+    }
+
+    const updated = await bookingsRepository.confirmForOwner(ownerId, booking.id, new Date());
+
+    if (!updated) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    return updated;
+  },
 };

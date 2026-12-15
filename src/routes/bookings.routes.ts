@@ -61,4 +61,12 @@ router.get(
   bookingsController.getOneForOwner,
 );
 
+router.patch(
+  '/owner/bookings/:bookingId/confirm',
+  authenticate,
+  authorize('owner'),
+  validateRequest(bookingIdParamSchema, 'params'),
+  bookingsController.confirmForOwner,
+);
+
 export default router;
