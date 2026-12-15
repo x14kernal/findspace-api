@@ -47,4 +47,12 @@ export const bookingsController = {
     const { bookings, ...rest } = toBookingsPageResponse(data);
     sendSuccessWithMeta(res, bookings, rest, { status: 200, code: SUCCESS_CODES.BOOKINGS_FETCHED });
   },
+
+  async getOneForOwner(req: Request, res: Response) {
+    const data = await bookingsService.getOneForOwner(req.user!.id, res.locals.params.bookingId);
+    sendSuccess(res, toBookingWithRoomResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_FETCHED,
+    });
+  },
 };

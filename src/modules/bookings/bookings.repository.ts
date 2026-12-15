@@ -94,4 +94,11 @@ export const bookingsRepository = {
     ).aggregate((agg) => ({ total: agg.count() }));
     return result.total;
   },
+
+  findByIdForOwner(ownerId: string, bookingId: string, client: DbClient = db) {
+    return client.orm.public.Booking.where({ id: bookingId })
+      .where((b) => b.room.some((r) => r.workspace.some({ ownerId })))
+      .include('room')
+      .first();
+  },
 };

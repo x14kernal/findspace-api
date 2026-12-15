@@ -167,4 +167,14 @@ export const bookingsService = {
 
     return { bookings, page, total, limit };
   },
+
+  async getOneForOwner(ownerId: string, bookingId: string): Promise<BookingWithRoom> {
+    const booking = await bookingsRepository.findByIdForOwner(ownerId, bookingId);
+
+    if (!booking) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    return booking;
+  },
 };
