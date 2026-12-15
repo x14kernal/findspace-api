@@ -208,3 +208,31 @@ describe('GET /owner/bookings', () => {
     expect(res.status).toBe(403);
   });
 });
+
+describe('GET /owner/bookings/:bookingId', () => {
+  it('shows the owner one booking of their room', async () => {
+    const { owner, room } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+
+    const res = await authed('get', PATHS.ownerBooking(booking.id), owner.accessToken);
+
+    expect(res.status).toBe(200);
+    expect(res.body.data).toMatchObject({
+      id: booking.id,
+      roomName: room.name,
+      customerPhoneNumber: '+201001234567',
+    });
+  });
+
+  it("returns 404 for another owner's booking", async () => {
+    const { room } = await ownerWithOpenRoom();
+    const { owner: otherOwner } = await ownerWithOpenRoom();
+    const customer = await loginUser();
+    const booking = await book(customer.accessToken, room.id, '10:00');
+
+    const res = await authed('get', PATHS.ownerBooking(booking.id), otherOwner.accessToken);
+
+    expect(res.status).toBe(404);
+  });
+});

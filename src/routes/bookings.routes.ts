@@ -53,4 +53,12 @@ router.get(
   bookingsController.listForOwner,
 );
 
+router.get(
+  '/owner/bookings/:bookingId',
+  authenticate,
+  authorize('owner'),
+  validateRequest(bookingIdParamSchema, 'params'),
+  bookingsController.getOneForOwner,
+);
+
 export default router;
