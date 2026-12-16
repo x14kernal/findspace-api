@@ -1,6 +1,16 @@
 import { beforeAll, afterAll, describe, it, expect } from 'vitest';
 import { redis } from '../../src/database/redis';
-import { addRoom, addWorkspace, authed, cleanup, loginUser, validRoomBody } from '../helpers';
+import {
+  addRoom,
+  addWorkspace,
+  authed,
+  cleanup,
+  loginUser,
+  trackBooking,
+  validAvailabilityBody,
+  validBookingBody,
+  validRoomBody,
+} from '../helpers';
 import app from '../../src/app';
 import request from 'supertest';
 import { ERROR_CODES, SUCCESS_CODES } from '../../src/i18n';
@@ -231,6 +241,22 @@ const deleteRoom = (token: string, roomId: string) =>
 const getRoom = (token: string, roomId: string) =>
   request(app).get(PATHS.room(roomId)).set('Authorization', `Bearer ${token}`);
 
+async function ownerWithBookedRoom() {
+  const owner = await loginUser('owner');
+  await addWorkspace(owner.accessToken);
+  await authed('put', PATHS.workspaceAvailability, owner.accessToken).send(validAvailabilityBody());
+  const room = await addRoom(owner.accessToken);
+
+  const customer = await loginUser();
+  const res = await authed('post', PATHS.bookings, customer.accessToken).send(
+    validBookingBody(room.id),
+  );
+  if (res.body.data) trackBooking(res.body.data.id);
+  expect(res.statusCode).toBe(201);
+
+  return { owner, room, customer, booking: res.body.data };
+}
+
 describe('DELETE /owner/rooms/:roomId', () => {
   it('returns 200 and the room is gone', async () => {
     const { accessToken } = await loginUser('owner');
@@ -259,4 +285,33 @@ describe('DELETE /owner/rooms/:roomId', () => {
     expect(res.body.error.code).toBe(ERROR_CODES.ROOM_NOT_FOUND);
     expect(after.statusCode).toBe(200);
   });
+
+  it('returns 409 when the room has a booking', async () => {
+    const { owner, room } = await ownerWithBookedRoom();
+
+    const res = await deleteRoom(owner.accessToken, room.id);
+
+    expect(res.statusCode).toBe(409);
+    expect(res.body.error.code).toBe(ERROR_CODES.ROOM_HAS_BOOKINGS);
+  });
+
+  it('returns 409 when the only booking is cancelled', async () => {
+    const { owner, room, customer, booking } = await ownerWithBookedRoom();
+    await authed('patch', PATHS.cancelBooking(booking.id), customer.accessToken);
+
+    const res = await deleteRoom(owner.accessToken, room.id);
+
+    expect(res.statusCode).toBe(409);
+  });
+
+  it('returns 404 (not 409) for another owner room with a booking', async () => {
+    const { room } = await ownerWithBookedRoom();
+    const other = await loginUser('owner');
+    await addWorkspace(other.accessToken);
+
+    const res = await deleteRoom(other.accessToken, room.id);
+
+    expect(res.statusCode).toBe(404);
+    expect(res.body.error.code).toBe(ERROR_CODES.ROOM_NOT_FOUND);
+  }, 60000);
 });
