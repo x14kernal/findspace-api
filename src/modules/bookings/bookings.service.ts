@@ -10,11 +10,9 @@ import type {
   BookingsPage,
   CancelBookingByOwner,
 } from '../../types/booking.types';
-import { dayOfWeekOf, getDateInTimezone, nowInTimezone, toMinutes } from '../../utils/date';
+import { dayOfWeekOf, nowInTimezone, toMinutes } from '../../utils/date';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
 import { hasOverlap } from '../room-unavailabilities/room-unavailabilities.rules';
-import { roomsService } from '../rooms/rooms.service';
-import { workspacesService } from '../workspaces/workspaces.service';
 import { bookingsRepository } from './bookings.repository';
 import { getEffectiveStatus } from './bookings.rules';
 
@@ -247,5 +245,9 @@ export const bookingsService = {
     }
 
     return updated;
+  },
+
+  hasAnyForRoom(roomId: string) {
+    return bookingsRepository.existsForRoom(roomId);
   },
 };
