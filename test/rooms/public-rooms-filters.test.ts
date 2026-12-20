@@ -3,8 +3,19 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import request from 'supertest';
 import app from '../../src/app';
 import { PATHS } from '../constants';
-import { addRoom, addWorkspace, authed, cleanup, loginUser } from '../helpers';
+import {
+  validAvailabilityBody,
+  addRoom,
+  addWorkspace,
+  authed,
+  cleanup,
+  loginUser,
+  trackBooking,
+  validBookingBody,
+  addUnavailability,
+} from '../helpers';
 import { redis } from '../../src/database/redis';
+import { db } from '../../src/prisma/db';
 
 let features: { id: string; slug: string }[] = [];
 const feature = (index: number) => {
@@ -148,4 +159,127 @@ describe('GET /rooms filters', () => {
       expect(res.statusCode).toBe(400);
     },
   );
+});
+
+// ---- date + start_at filter ----
+const MONDAY = '2099-01-05';
+const THURSDAY = '2099-01-01'; // closed day in the default hours
+
+// owner + workspace open Mon/Tue 09:00-17:00 + one room with a unique word
+const setupOpen = async () => {
+  const word = `dtest${randomUUID().slice(0, 8)}`;
+  const { accessToken } = await loginUser('owner');
+  await addWorkspace(accessToken);
+  const put = await authed('put', PATHS.workspaceAvailability, accessToken).send(
+    validAvailabilityBody(),
+  );
+  expect(put.statusCode).toBe(200);
+  const room = await addRoom(accessToken, { name: `${word} room` });
+  return { word, token: accessToken, room };
+};
+
+const bookRoom = async (roomId: string, startAt = '10:00') => {
+  const { accessToken } = await loginUser();
+  const res = await authed('post', PATHS.bookings, accessToken).send(
+    validBookingBody(roomId, { startAt }),
+  );
+  if (res.body.data?.id) trackBooking(res.body.data.id);
+  expect(res.statusCode).toBe(201);
+  return { id: res.body.data.id as string, token: accessToken };
+};
+
+const freeAt = (word: string, date: string, start_at: string) =>
+  getRooms({ search: word, date, start_at });
+
+describe('GET /rooms?date&start_at', () => {
+  it('shows a room that has no booking', async () => {
+    const { word, room } = await setupOpen();
+
+    const res = await freeAt(word, MONDAY, '10:00');
+
+    expect(res.statusCode).toBe(200);
+    expect(names(res)).toEqual([room.name]);
+  }, 60000);
+
+  it('hides a booked hour, but other hours still show', async () => {
+    const { word, room } = await setupOpen();
+    await bookRoom(room.id, '10:00');
+
+    const booked = await freeAt(word, MONDAY, '10:00');
+    expect(booked.body.data).toHaveLength(0);
+
+    const other = await freeAt(word, MONDAY, '11:00');
+    expect(names(other)).toEqual([room.name]);
+  }, 60000);
+
+  it('shows the room again after the booking is cancelled', async () => {
+    const { word, room } = await setupOpen();
+    const booking = await bookRoom(room.id, '10:00');
+    const cancel = await authed('patch', PATHS.cancelBooking(booking.id), booking.token);
+    expect(cancel.statusCode).toBe(200);
+
+    const res = await freeAt(word, MONDAY, '10:00');
+
+    expect(names(res)).toEqual([room.name]);
+  }, 60000);
+
+  it('shows the room when the pending booking is expired', async () => {
+    const { word, room } = await setupOpen();
+    const booking = await bookRoom(room.id, '10:00');
+    await db.orm.public.Booking.where({ id: booking.id }).update({
+      expiresAt: new Date(Date.now() - 60_000),
+    });
+
+    const res = await freeAt(word, MONDAY, '10:00');
+
+    expect(names(res)).toEqual([room.name]);
+  }, 60000);
+
+  it('hides the room on a closed day', async () => {
+    const { word } = await setupOpen();
+
+    const res = await freeAt(word, THURSDAY, '10:00');
+
+    expect(res.statusCode).toBe(200);
+    expect(res.body.data).toHaveLength(0);
+  });
+
+  it('the full hour must fit the opening hours', async () => {
+    const { word, room } = await setupOpen();
+
+    const fits = await freeAt(word, MONDAY, '16:00');
+    expect(names(fits)).toEqual([room.name]);
+
+    const tooLate = await freeAt(word, MONDAY, '17:00');
+    expect(tooLate.body.data).toHaveLength(0);
+
+    const tooEarly = await freeAt(word, MONDAY, '08:00');
+    expect(tooEarly.body.data).toHaveLength(0);
+  });
+
+  it('hides a blocked hour, but a touching hour still shows', async () => {
+    const { word, token, room } = await setupOpen();
+    await addUnavailability(token, room.id, {
+      dayDate: MONDAY,
+      startAt: '10:00',
+      endAt: '12:00',
+    });
+
+    const blocked = await freeAt(word, MONDAY, '11:00');
+    expect(blocked.body.data).toHaveLength(0);
+
+    const touching = await freeAt(word, MONDAY, '12:00');
+    expect(names(touching)).toEqual([room.name]);
+  });
+
+  it.each([
+    { date: MONDAY },
+    { start_at: '10:00' },
+    { date: MONDAY, start_at: '10:30' },
+    { date: '2000-01-01', start_at: '10:00' },
+  ])('returns 400 for a bad value %o', async (query) => {
+    const res = await getRooms(query);
+
+    expect(res.statusCode).toBe(400);
+  });
 });

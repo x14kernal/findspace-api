@@ -22,7 +22,7 @@
 | GET    | `/features`                                                                  | Public                           | List available room features.                                                | Done   |
 | GET    | `/rooms`                                                                     | Public                           | List rooms.                                                                  | Done   |
 | GET    | `/rooms?search={query}`                                                      | Public                           | Search rooms by query.                                                       | Done   |
-| GET    | `/rooms?date={date}&start_at={time}&capacity={capacity}&features={features}` | Public                           | Filter rooms by date, start time, capacity, and features.                    |        |
+| GET    | `/rooms?date={date}&start_at={time}&capacity={capacity}&features={features}` | Public                           | Filter rooms by date, start time, capacity, and features.                    | Done   |
 | GET    | `/rooms?country={countryCode}`                                               | Public                           | Filter rooms by country.                                                     | Done   |
 | GET    | `/rooms?sort=price_asc`                                                      | Public                           | Sort rooms by price from low to high.                                        | Done   |
 | GET    | `/rooms/{roomId}`                                                            | Public                           | View room details.                                                           | Done   |
