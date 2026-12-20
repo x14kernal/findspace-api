@@ -65,5 +65,5 @@ export type PublicRoomRow = PublicRoomListItem & {
 export type ListPublicRoomsQuery = Exact<z.infer<typeof listPublicRoomsQuerySchema>>;
 export type ListPublicRoomsFilters = Pick<
   ListPublicRoomsQuery,
-  'search' | 'country' | 'features' | 'capacity'
+  'search' | 'country' | 'features' | 'capacity' | 'date' | 'start_at'
 >;

@@ -1,4 +1,4 @@
-import { or, type ModelAccessor } from '@prisma/orm-postgres/orm-client';
+import { and, or, type ModelAccessor } from '@prisma/orm-postgres/orm-client';
 import { db } from '../../prisma/db';
 import type { DbClient } from '../../types/common';
 import type {
@@ -9,6 +9,7 @@ import type {
 } from '../../types/public-room.types';
 import type { Contract } from '../../prisma/contract';
 import { escapeLike } from '../../utils/escape-like';
+import { dayOfWeekOf } from '../../utils/date';
 
 type RoomModel = ModelAccessor<Contract, 'Room', 'public'>;
 function orderedBy(sort: ListPublicRoomsQuery['sort']) {
@@ -27,7 +28,7 @@ const roomsFilter = (filters: ListPublicRoomsFilters) =>
   db.orm.public.Room.fragment((rooms) => {
     let query = rooms.where((r) => r.workspace.some({ status: 'active' }));
 
-    const { search, capacity, features, country } = filters;
+    const { search, capacity, features, country, date, start_at: startAt } = filters;
 
     if (capacity !== undefined) query = query.where((r) => r.capacity.gte(capacity));
 
@@ -53,6 +54,44 @@ const roomsFilter = (filters: ListPublicRoomsFilters) =>
       for (const slug of features) {
         query = query.where((r) => r.roomFeatures.some((rf) => rf.feature.some({ slug })));
       }
+    }
+
+    if (date !== undefined && startAt !== undefined) {
+      const dayOfWeek = dayOfWeekOf(date);
+      const endAt = `${Number(startAt.slice(0, 2)) + 1}`.padStart(2, '0').padEnd(5, ':00');
+
+      query = query.where((r) =>
+        r.bookings.none((b) =>
+          and(
+            b.date.eq(date),
+            b.startAt.eq(startAt),
+            b.status.neq('cancelled'),
+            or(b.status.eq('confirmed'), b.expiresAt.gt(new Date())),
+          ),
+        ),
+      );
+
+      query = query.where((r) =>
+        or(
+          r.availabilities.some((a) =>
+            and(a.dayOfWeek.eq(dayOfWeek), a.startAt.lte(startAt), a.endAt.gte(endAt)),
+          ),
+          and(
+            r.availabilities.none(),
+            r.workspace.some((w) =>
+              w.availabilities.some((a) =>
+                and(a.dayOfWeek.eq(dayOfWeek), a.startAt.lte(startAt), a.endAt.gte(endAt)),
+              ),
+            ),
+          ),
+        ),
+      );
+
+      query = query.where((r) =>
+        r.unavailabilities.none((u) =>
+          and(u.dayDate.eq(date), u.startAt.lt(endAt), u.endAt.gt(startAt)),
+        ),
+      );
     }
 
     return query;

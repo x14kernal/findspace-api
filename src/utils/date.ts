@@ -1,3 +1,5 @@
+import type { DayOfWeek } from '../types/workspace-availability.types';
+
 export function todayInTimezone(tz: string): string {
   return Intl.DateTimeFormat('en-CA', {
     timeZone: tz,
@@ -51,11 +53,10 @@ export function getDateInTimezone(timezone: string): Date {
   );
 }
 
-
-export function dayOfWeekOf(date: string): string {
+export function dayOfWeekOf(date: string): DayOfWeek {
   const day = new Date(`${date}T00:00:00Z`).getUTCDay();
-  if (day === 0) return '7';
-  return `${day}`;
+  const days: DayOfWeek[] = ['7', '1', '2', '3', '4', '5', '6'];
+  return days[day]!;
 }
 
 export function toMinutes(time: string): number {
