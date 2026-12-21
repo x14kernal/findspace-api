@@ -20,4 +20,18 @@ export const roomDetailsService = {
 
     return { ...room, features, availabilities, unavailabilities };
   },
+
+  async getOrThrowForAdmin(roomId: string): Promise<RoomDetails> {
+    const room = await roomsService.getOrThrowForAdmin(roomId);
+    const workspace = await workspacesService.getOrThrowForAdmin(room.workspaceId);
+    const todayDate = todayInTimezone(workspace.timezone);
+
+    const [features, availabilities, unavailabilities] = await Promise.all([
+      roomFeaturesService.getAllByRoomId(room.id),
+      roomAvailabilitiesService.getAllByRoomId(room.id),
+      roomUnavailabilitiesService.getUpcomingByRoomId(room.id, todayDate),
+    ]);
+
+    return { ...room, features, availabilities, unavailabilities };
+  },
 };
