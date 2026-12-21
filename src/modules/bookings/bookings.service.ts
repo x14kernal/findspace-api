@@ -250,4 +250,8 @@ export const bookingsService = {
   hasAnyForRoom(roomId: string) {
     return bookingsRepository.existsForRoom(roomId);
   },
+
+  hasAnyForOwner(ownerId: string) {
+    return bookingsRepository.existsForOwner(ownerId);
+  },
 };

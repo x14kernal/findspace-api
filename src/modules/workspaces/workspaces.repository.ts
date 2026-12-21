@@ -52,4 +52,8 @@ export const workspacesRepository = {
       ...(timezone !== undefined && { timezone: timezone as Varchar<50> }),
     });
   },
+
+  remove(id: string, ownerId: string, client: DbClient = db): Promise<Workspace | null> {
+    return client.orm.public.Workspace.where({ id, ownerId }).delete();
+  },
 };

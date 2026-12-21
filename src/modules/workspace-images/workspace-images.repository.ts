@@ -17,6 +17,10 @@ export const workspaceImagesRepository = {
     return client.orm.public.Image.where({ workspaceId, isPrimary: true }).first();
   },
 
+  findAllByWorkspaceId(workspaceId: string, client: DbClient = db) {
+    return client.orm.public.Image.where({ workspaceId }).all().toArray();
+  },
+
   async countWorkspaceImages(workspaceId: string, client: DbClient = db) {
     const res = await client.orm.public.Image.where({ workspaceId }).aggregate((a) => ({
       total: a.count(),

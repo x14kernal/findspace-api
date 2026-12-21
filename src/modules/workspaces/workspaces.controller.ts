@@ -1,6 +1,6 @@
 import type { Request, Response } from 'express';
 import { workspacesService } from './workspaces.service';
-import { sendSuccess } from '../../responses/response-helpers';
+import { sendSuccess, sendSuccessWithoutData } from '../../responses/response-helpers';
 import { toWorkspaceResponse } from './workspaces.mapper';
 import { SUCCESS_CODES } from '../../i18n';
 
@@ -25,5 +25,9 @@ export const workspacesController = {
       status: 200,
       code: SUCCESS_CODES.WORKSPACE_UPDATED,
     });
+  },
+  async deleteOne(req: Request, res: Response) {
+    await workspacesService.deleteOne(req.user!.id);
+    sendSuccessWithoutData(res, { status: 200, code: SUCCESS_CODES.WORKSPACE_DELETED });
   },
 };

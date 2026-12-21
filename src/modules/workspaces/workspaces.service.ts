@@ -14,6 +14,9 @@ import { locationsService } from '../locations/locations.service';
 import { workspacesRepository } from './workspaces.repository';
 import { NotFoundError } from '../../errors/not-found.error';
 import { assertFloorCountFitsRooms } from '../rooms/rooms.rules';
+import { bookingsService } from '../bookings/bookings.service';
+import { getImageUrls } from '../workspace-images/workspace-images.rules';
+import { storage } from '../../integrations/storage/storage.client';
 
 export const workspacesService = {
   async getByOwnerOrThrow(ownerId: string): Promise<Workspace> {
@@ -98,5 +101,27 @@ export const workspacesService = {
 
       return workspace;
     });
+  },
+  async deleteOne(ownerId: string): Promise<void> {
+    const workspace = await workspacesService.getByOwnerOrThrow(ownerId);
+
+    const hasBookings = await bookingsService.hasAnyForOwner(ownerId);
+
+    if (hasBookings) {
+      throw new ConflictError(
+        'Can not delete this workspace due to have bookings.',
+        ERROR_CODES.WORKSPACE_HAS_BOOKINGS,
+      );
+    }
+
+    const imageUrls = await getImageUrls(workspace.id);
+
+    const deleted = await workspacesRepository.remove(workspace.id, ownerId);
+
+    if (!deleted) {
+      throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
+    }
+
+    await Promise.allSettled(imageUrls.map((url) => storage.remove(storage.getKeyFromUrl(url)!)));
   },
 };

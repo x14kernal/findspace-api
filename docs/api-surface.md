@@ -29,7 +29,7 @@
 | POST   | `/owner/workspace`                                                           | Required (Owner)                 | Create the owner's workspace.                                                | Done   |
 | GET    | `/owner/workspace`                                                           | Required (Owner)                 | View the owner's workspace.                                                  | Done   |
 | PATCH  | `/owner/workspace`                                                           | Required (Owner)                 | Update the owner's workspace.                                                | Done   |
-| DELETE | `/owner/workspace`                                                           | Required (Owner)                 | Delete the owner's workspace.                                                |        |
+| DELETE | `/owner/workspace`                                                           | Required (Owner)                 | Delete the owner's workspace.                                                | Done   |
 | POST   | `/owner/workspace/images`                                                    | Required (Owner)                 | Upload workspace images.                                                     | Done   |
 | DELETE | `/owner/workspace/images/{imageId}`                                          | Required (Owner)                 | Delete a workspace image.                                                    | Done   |
 | PATCH  | `/owner/workspace/images/{imageId}/primary`                                  | Required (Owner)                 | Set the primary workspace image.                                             | Done   |
