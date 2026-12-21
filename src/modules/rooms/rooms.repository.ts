@@ -11,6 +11,10 @@ export const roomsRepository = {
       .toArray();
   },
 
+  findById(id: string, client: DbClient = db): Promise<Room | null> {
+    return client.orm.public.Room.where({ id }).first();
+  },
+
   findByIdAndWorkspaceId(
     roomId: string,
     workspaceId: string,
@@ -64,5 +68,23 @@ export const roomsRepository = {
   },
   remove(id: string, workspaceId: string, client: DbClient = db): Promise<Room | null> {
     return client.orm.public.Room.where({ id, workspaceId }).delete();
+  },
+
+  async findRoomsForAdmin(page: number, limit: number, client: DbClient = db): Promise<Room[]> {
+    const items = await client.orm.public.Room.orderBy([
+      (b) => b.createdAt.desc(),
+      (b) => b.id.desc(),
+    ])
+      .limit(limit)
+      .offset((page - 1) * limit)
+      .all()
+      .toArray();
+
+    return items;
+  },
+
+  async countRoomsForAdmin(client: DbClient = db) {
+    const result = await client.orm.public.Room.aggregate((agg) => ({ total: agg.count() }));
+    return result.total;
   },
 };

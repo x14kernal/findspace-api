@@ -9,3 +9,8 @@ export const positiveDecimalString = (maxIntDigits: number) =>
     .trim()
     .regex(new RegExp(`^\\d{1,${maxIntDigits}}(\\.\\d{1,2})?$`))
     .refine((v) => Number(v) > 0);
+
+export const listQuerySchema = z.object({
+  page: z.coerce.number().int().min(1).default(1),
+  limit: z.coerce.number().int().min(1).max(20).default(20),
+});

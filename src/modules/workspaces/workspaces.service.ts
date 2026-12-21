@@ -124,4 +124,11 @@ export const workspacesService = {
 
     await Promise.allSettled(imageUrls.map((url) => storage.remove(storage.getKeyFromUrl(url)!)));
   },
+
+  async getOrThrowForAdmin(workspaceId: string): Promise<Workspace> {
+    const workspace = await workspacesRepository.findById(workspaceId);
+    if (!workspace)
+      throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
+    return workspace;
+  },
 };

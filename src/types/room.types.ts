@@ -36,3 +36,17 @@ export type RoomResponse = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type RoomsPage = {
+  rooms: Room[];
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type RoomsPageResponse = {
+  rooms: RoomResponse[];
+  page: number;
+  limit: number;
+  total: number;
+};

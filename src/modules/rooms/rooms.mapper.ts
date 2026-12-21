@@ -1,4 +1,4 @@
-import type { Room, RoomResponse } from '../../types/room.types';
+import type { Room, RoomResponse, RoomsPage, RoomsPageResponse } from '../../types/room.types';
 
 export const toRoomResponse = (r: Room): RoomResponse => {
   return {
@@ -19,3 +19,12 @@ export const toRoomResponse = (r: Room): RoomResponse => {
 export const toRoomsResponse = (rooms: Room[]): RoomResponse[] => {
   return rooms.map((r) => toRoomResponse(r));
 };
+
+export function toRoomsPageResponse(data: RoomsPage): RoomsPageResponse {
+  return {
+    rooms: data.rooms.map((r) => toRoomResponse(r)),
+    limit: data.limit,
+    page: data.page,
+    total: data.total,
+  };
+}

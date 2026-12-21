@@ -39,4 +39,6 @@ export const PATHS = {
 
   adminBookings: '/api/admin/bookings',
   adminBooking: (id: string) => `/api/admin/bookings/${id}`,
+  adminRooms: '/api/admin/rooms',
+  adminRoom: (id: string) => `/api/admin/rooms/${id}`,
 };

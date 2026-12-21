@@ -1,7 +1,11 @@
 import type { Request, Response } from 'express';
-import { sendSuccess, sendSuccessWithoutData } from '../../responses/response-helpers';
+import {
+  sendSuccess,
+  sendSuccessWithMeta,
+  sendSuccessWithoutData,
+} from '../../responses/response-helpers';
 import { roomsService } from './rooms.service';
-import { toRoomResponse, toRoomsResponse } from './rooms.mapper';
+import { toRoomResponse, toRoomsPageResponse, toRoomsResponse } from './rooms.mapper';
 import { SUCCESS_CODES } from '../../i18n';
 
 export const roomsController = {
@@ -32,6 +36,20 @@ export const roomsController = {
   },
   async deleteOne(req: Request, res: Response) {
     await roomsService.deleteOne(req.user!.id, res.locals.params.roomId);
+    return sendSuccessWithoutData(res, {
+      status: 200,
+      code: SUCCESS_CODES.ROOM_DELETED,
+    });
+  },
+
+  async getAllForAdmin(_: Request, res: Response) {
+    const data = await roomsService.getAllForAdmin(res.locals.query.page, res.locals.query.limit);
+    const { rooms, ...rest } = toRoomsPageResponse(data);
+    sendSuccessWithMeta(res, rooms, rest, { status: 200, code: SUCCESS_CODES.ROOMS_FETCHED });
+  },
+
+  async deleteOneForAdmin(_: Request, res: Response) {
+    await roomsService.deleteOneForAdmin(res.locals.params.roomId);
     return sendSuccessWithoutData(res, {
       status: 200,
       code: SUCCESS_CODES.ROOM_DELETED,

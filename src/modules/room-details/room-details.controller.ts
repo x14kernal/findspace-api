@@ -12,4 +12,12 @@ export const roomDetailsController = {
       code: SUCCESS_CODES.ROOM_FETCHED,
     });
   },
+
+  async getOneForAdmin(req: Request, res: Response) {
+    const data = await roomDetailsService.getOrThrowForAdmin(res.locals.params.roomId);
+    return sendSuccess(res, toRoomDetailsResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.ROOM_FETCHED,
+    });
+  },
 };

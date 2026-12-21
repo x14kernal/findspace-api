@@ -2,7 +2,7 @@ import { BadRequestError } from '../../errors/bad-request.error';
 import { ConflictError } from '../../errors/conflict.error';
 import { NotFoundError } from '../../errors/not-found.error';
 import { ERROR_CODES } from '../../i18n';
-import type { CreateRoomInput, Room, UpdateRoomInput } from '../../types/room.types';
+import type { CreateRoomInput, Room, RoomsPage, UpdateRoomInput } from '../../types/room.types';
 import { bookingsService } from '../bookings/bookings.service';
 import { workspacesService } from '../workspaces/workspaces.service';
 import { roomsRepository } from './rooms.repository';
@@ -83,6 +83,38 @@ export const roomsService = {
 
   async deleteOne(ownerId: string, roomId: string): Promise<void> {
     const room = await roomsService.getOrThrow(ownerId, roomId);
+
+    if (await bookingsService.hasAnyForRoom(room.id)) {
+      throw new ConflictError(
+        'Can not delete this room due to have bookings',
+        ERROR_CODES.ROOM_HAS_BOOKINGS,
+      );
+    }
+
+    const deleted = await roomsRepository.remove(room.id, room.workspaceId);
+
+    if (!deleted) throw new NotFoundError('The room not found.', ERROR_CODES.ROOM_NOT_FOUND);
+  },
+
+  async getAllForAdmin(page: number, limit: number): Promise<RoomsPage> {
+    const [rooms, total] = await Promise.all([
+      roomsRepository.findRoomsForAdmin(page, limit),
+      roomsRepository.countRoomsForAdmin(),
+    ]);
+
+    return { rooms, page, total, limit };
+  },
+
+  async getOrThrowForAdmin(roomId: string): Promise<Room> {
+    const room = await roomsRepository.findById(roomId);
+    if (!room) {
+      throw new NotFoundError('The room not found.', ERROR_CODES.ROOM_NOT_FOUND);
+    }
+    return room;
+  },
+
+  async deleteOneForAdmin(roomId: string): Promise<void> {
+    const room = await roomsService.getOrThrowForAdmin(roomId);
 
     if (await bookingsService.hasAnyForRoom(room.id)) {
       throw new ConflictError(
