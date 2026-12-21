@@ -36,4 +36,7 @@ export const PATHS = {
   ownerBooking: (id: string) => `/api/owner/bookings/${id}`,
   confirmOwnerBooking: (id: string) => `/api/owner/bookings/${id}/confirm`,
   cancelOwnerBooking: (id: string) => `/api/owner/bookings/${id}/cancel`,
+
+  adminBookings: '/api/admin/bookings',
+  adminBooking: (id: string) => `/api/admin/bookings/${id}`,
 };

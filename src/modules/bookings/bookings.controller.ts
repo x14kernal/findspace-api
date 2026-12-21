@@ -75,4 +75,19 @@ export const bookingsController = {
       code: SUCCESS_CODES.BOOKING_CANCELLED,
     });
   },
+
+  async listForAdmin(_: Request, res: Response) {
+    const { page, limit }: ListBookingQuery = res.locals.query;
+    const data = await bookingsService.getAllForAdmin(page, limit);
+    const { bookings, ...rest } = toBookingsPageResponse(data);
+    sendSuccessWithMeta(res, bookings, rest, { status: 200, code: SUCCESS_CODES.BOOKINGS_FETCHED });
+  },
+
+  async getOneForAdmin(_: Request, res: Response) {
+    const data = await bookingsService.getOneForAdmin(res.locals.params.bookingId);
+    sendSuccess(res, toBookingWithRoomResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.BOOKING_FETCHED,
+    });
+  },
 };

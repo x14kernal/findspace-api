@@ -254,4 +254,23 @@ export const bookingsService = {
   hasAnyForOwner(ownerId: string) {
     return bookingsRepository.existsForOwner(ownerId);
   },
+
+  async getAllForAdmin(page: number, limit: number): Promise<BookingsPage> {
+    const [bookings, total] = await Promise.all([
+      bookingsRepository.findBookingsForAdmin(page, limit),
+      bookingsRepository.countBookingsForAdmin(),
+    ]);
+
+    return { bookings, page, total, limit };
+  },
+
+  async getOneForAdmin(bookingId: string): Promise<BookingWithRoom> {
+    const booking = await bookingsRepository.findById(bookingId);
+
+    if (!booking) {
+      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+    }
+
+    return booking;
+  },
 };
