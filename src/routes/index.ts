@@ -7,6 +7,7 @@ import workspacesRouter from './workspaces.routes.js';
 import roomsRouter from './rooms.routes.js';
 import pubRoomsRouter from './public-rooms.routes.js';
 import bookingsRouter from './bookings.routes.js';
+import adminRouter from './admin.routes.js';
 
 const router = Router();
 
@@ -19,5 +20,7 @@ router.use(bookingsRouter);
 
 router.use('/owner/workspace', workspacesRouter);
 router.use('/owner/rooms', roomsRouter);
+
+router.use('/admin', adminRouter);
 
 export default router;

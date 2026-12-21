@@ -8,6 +8,10 @@ const ownedByOwner = (ownerId: string) =>
   );
 
 export const bookingsRepository = {
+  findById(id: string, client: DbClient = db) {
+    return client.orm.public.Booking.where({ id }).include('room').first();
+  },
+
   async findBookingsForCustomer(
     customerId: string,
     page: number,
@@ -145,5 +149,25 @@ export const bookingsRepository = {
   async existsForOwner(ownerId: string, client: DbClient = db) {
     const booking = await client.orm.public.Booking.with(ownedByOwner(ownerId)).first();
     return booking !== null;
+  },
+
+  async findBookingsForAdmin(
+    page: number,
+    limit: number,
+    client: DbClient = db,
+  ): Promise<BookingWithRoom[]> {
+    const items = await client.orm.public.Booking.include('room')
+      .orderBy([(b) => b.createdAt.desc(), (b) => b.id.desc()])
+      .limit(limit)
+      .offset((page - 1) * limit)
+      .all()
+      .toArray();
+
+    return items;
+  },
+
+  async countBookingsForAdmin(client: DbClient = db) {
+    const result = await client.orm.public.Booking.aggregate((agg) => ({ total: agg.count() }));
+    return result.total;
   },
 };

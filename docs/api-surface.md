@@ -62,5 +62,5 @@
 | GET    | `/admin/rooms/{roomId}`                                                      | Required (Admin)                 | View room details.                                                           |        |
 | PATCH  | `/admin/rooms/{roomId}`                                                      | Required (Admin)                 | Update a room.                                                               |        |
 | DELETE | `/admin/rooms/{roomId}`                                                      | Required (Admin)                 | Delete a room.                                                               |        |
-| GET    | `/admin/bookings`                                                            | Required (Admin)                 | List bookings.                                                               |        |
-| GET    | `/admin/bookings/{bookingId}`                                                | Required (Admin)                 | View booking details.                                                        |        |
+| GET    | `/admin/bookings`                                                            | Required (Admin)                 | List bookings.                                                               | Done   |
+| GET    | `/admin/bookings/{bookingId}`                                                | Required (Admin)                 | View booking details.                                                        | Done   |
