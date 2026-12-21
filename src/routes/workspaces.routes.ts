@@ -28,6 +28,7 @@ router.patch(
   validateRequest(updateWorkspaceSchema),
   workspacesController.update,
 );
+router.delete('/', authenticate, authorize('owner'), workspacesController.deleteOne);
 
 router.get(
   '/availability',

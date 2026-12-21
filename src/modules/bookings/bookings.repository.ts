@@ -141,4 +141,9 @@ export const bookingsRepository = {
     const booking = await client.orm.public.Booking.where({ roomId }).first();
     return booking !== null;
   },
+
+  async existsForOwner(ownerId: string, client: DbClient = db) {
+    const booking = await client.orm.public.Booking.with(ownedByOwner(ownerId)).first();
+    return booking !== null;
+  },
 };
