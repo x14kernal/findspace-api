@@ -273,4 +273,8 @@ export const bookingsService = {
 
     return booking;
   },
+
+  hasAnyForUser(userId: string) {
+    return bookingsRepository.existsForUser(userId);
+  },
 };

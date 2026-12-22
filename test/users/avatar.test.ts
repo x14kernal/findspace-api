@@ -37,7 +37,7 @@ describe('PUT /me/avatar', () => {
     const res = await uploadAvatar(accessToken);
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATE_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATED);
 
     const { avatarUrl } = res.body.data.profile;
     expect(avatarUrl).toMatch(/^https:\/\/files\.test\/avatars\/.+\.webp$/);
@@ -61,13 +61,13 @@ describe('PUT /me/avatar', () => {
     const firstMe = await authed('get', PATHS.me, accessToken);
 
     expect(first.statusCode).toBe(200);
-    expect(first.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATE_SUCCESS);
+    expect(first.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATED);
 
     const second = await uploadAvatar(accessToken);
     const secondMe = await authed('get', PATHS.me, accessToken);
 
     expect(second.statusCode).toBe(200);
-    expect(second.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATE_SUCCESS);
+    expect(second.body.code).toBe(SUCCESS_CODES.PROFILE_AVATAR_UPDATED);
 
     expect(storage.remove).toHaveBeenCalledOnce();
     const key = vi.mocked(storage.remove).mock.calls[0]![0];

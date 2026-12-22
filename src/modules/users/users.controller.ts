@@ -1,9 +1,13 @@
 import type { Request, Response } from 'express';
 import { usersService } from './users.service';
 import { ERROR_CODES, SUCCESS_CODES } from '../../i18n';
-import { sendSuccess } from '../../responses/response-helpers';
+import {
+  sendSuccess,
+  sendSuccessWithMeta,
+  sendSuccessWithoutData,
+} from '../../responses/response-helpers';
 import { profilesService } from './profiles.service';
-import { toMeResponse } from './users.mapper';
+import { toMeResponse, toUsersPageResponse } from './users.mapper';
 import { BadRequestError } from '../../errors/bad-request.error';
 
 export const usersController = {
@@ -11,7 +15,7 @@ export const usersController = {
     const data = await usersService.getMeOrThrow(req.user!.id);
     sendSuccess(res, toMeResponse(data), {
       status: 200,
-      code: SUCCESS_CODES.PROFILE_FETCH_SUCCESS,
+      code: SUCCESS_CODES.PROFILE_FETCHED,
     });
   },
 
@@ -20,7 +24,7 @@ export const usersController = {
     const data = await usersService.getMeOrThrow(req.user!.id);
     sendSuccess(res, toMeResponse(data), {
       status: 201,
-      code: SUCCESS_CODES.PROFILE_CREATE_SUCCESS,
+      code: SUCCESS_CODES.PROFILE_CREATED,
     });
   },
 
@@ -29,7 +33,7 @@ export const usersController = {
     const data = await usersService.getMeOrThrow(req.user!.id);
     sendSuccess(res, toMeResponse(data), {
       status: 200,
-      code: SUCCESS_CODES.PROFILE_UPDATE_SUCCESS,
+      code: SUCCESS_CODES.PROFILE_UPDATED,
     });
   },
 
@@ -39,7 +43,32 @@ export const usersController = {
     const data = await usersService.getMeOrThrow(req.user!.id);
     sendSuccess(res, toMeResponse(data), {
       status: 200,
-      code: SUCCESS_CODES.PROFILE_AVATAR_UPDATE_SUCCESS,
+      code: SUCCESS_CODES.PROFILE_AVATAR_UPDATED,
+    });
+  },
+
+  async getAllForAdmin(_: Request, res: Response) {
+    const data = await usersService.getAllForAdmin(res.locals.query.page, res.locals.query.limit);
+    const { users, ...rest } = toUsersPageResponse(data);
+    sendSuccessWithMeta(res, users, rest, {
+      status: 200,
+      code: SUCCESS_CODES.USERS_FETCHED,
+    });
+  },
+
+  async getOneForAdmin(_: Request, res: Response) {
+    const data = await usersService.getOneForAdmin(res.locals.params.userId);
+    sendSuccess(res, toMeResponse(data), {
+      status: 200,
+      code: SUCCESS_CODES.USER_FETCHED,
+    });
+  },
+
+  async deleteOneForAdmin(req: Request, res: Response) {
+    await usersService.deleteOneForAdmin(res.locals.params.userId, req.user!);
+    sendSuccessWithoutData(res, {
+      status: 200,
+      code: SUCCESS_CODES.USER_DELETED,
     });
   },
 };
