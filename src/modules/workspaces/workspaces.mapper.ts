@@ -1,4 +1,8 @@
-import type { WorkspaceResponse, WorkspaceWithLocation } from '../../types/workspace.types';
+import type {WorkspacesPageResponse, 
+  WorkspaceResponse,
+  WorkspacesPage,
+  WorkspaceWithLocation,
+} from '../../types/workspace.types';
 import { toLocationResponse } from '../locations/locations.mapper';
 
 export const toWorkspaceResponse = (w: WorkspaceWithLocation): WorkspaceResponse => ({
@@ -13,3 +17,12 @@ export const toWorkspaceResponse = (w: WorkspaceWithLocation): WorkspaceResponse
   createdAt: w.createdAt.toISOString(),
   updatedAt: w.updatedAt.toISOString(),
 });
+
+export function toWorkspacesPageResponse(data: WorkspacesPage): WorkspacesPageResponse {
+  return {
+    workspaces: data.workspaces.map((r) => toWorkspaceResponse(r)),
+    limit: data.limit,
+    page: data.page,
+    total: data.total,
+  };
+}

@@ -18,8 +18,12 @@ function findOne(
 }
 
 export const workspacesRepository = {
-  findById(id: string, client: DbClient = db): Promise<Workspace | null> {
-    return findOne({ id }, client);
+  async findById(id: string, client: DbClient = db): Promise<WorkspaceWithLocation | null> {
+    const row = await client.orm.public.Workspace.include('location', (l) => l.include('country'))
+      .where({ id })
+      .first();
+
+    return row as WorkspaceWithLocation | null;
   },
 
   findByOwnerId(ownerId: string, client: DbClient = db): Promise<Workspace | null> {
@@ -55,5 +59,25 @@ export const workspacesRepository = {
 
   remove(id: string, ownerId: string, client: DbClient = db): Promise<Workspace | null> {
     return client.orm.public.Workspace.where({ id, ownerId }).delete();
+  },
+
+  async findWorkspacesForAdmin(
+    page: number,
+    limit: number,
+    client: DbClient = db,
+  ): Promise<WorkspaceWithLocation[]> {
+    const items = await client.orm.public.Workspace.include('location', (l) => l.include('country'))
+      .orderBy([(b) => b.createdAt.desc(), (b) => b.id.desc()])
+      .limit(limit)
+      .offset((page - 1) * limit)
+      .all()
+      .toArray();
+
+    return items as WorkspaceWithLocation[];
+  },
+
+  async countWorkspacesForAdmin(client: DbClient = db) {
+    const result = await client.orm.public.Workspace.aggregate((agg) => ({ total: agg.count() }));
+    return result.total;
   },
 };

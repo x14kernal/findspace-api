@@ -13,7 +13,7 @@ export const roomDetailsController = {
     });
   },
 
-  async getOneForAdmin(req: Request, res: Response) {
+  async getOneForAdmin(_: Request, res: Response) {
     const data = await roomDetailsService.getOrThrowForAdmin(res.locals.params.roomId);
     return sendSuccess(res, toRoomDetailsResponse(data), {
       status: 200,

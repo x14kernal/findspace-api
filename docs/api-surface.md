@@ -53,9 +53,9 @@
 | GET    | `/admin/users`                                                               | Required (Admin)                 | List users.                                                                  |        |
 | GET    | `/admin/users/{userId}`                                                      | Required (Admin)                 | View a user's details.                                                       |        |
 | DELETE | `/admin/users/{userId}`                                                      | Required (Admin)                 | Delete a user.                                                               |        |
-| GET    | `/admin/workspaces`                                                          | Required (Admin)                 | List workspaces.                                                             |        |
-| GET    | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | View workspace details.                                                      |        |
-| DELETE | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | Delete a workspace.                                                          |        |
+| GET    | `/admin/workspaces`                                                          | Required (Admin)                 | List workspaces.                                                             | Done   |
+| GET    | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | View workspace details.                                                      | Done   |
+| DELETE | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | Delete a workspace.                                                          | Done   |
 | GET    | `/admin/rooms`                                                               | Required (Admin)                 | List rooms.                                                                  | Done   |
 | GET    | `/admin/rooms/{roomId}`                                                      | Required (Admin)                 | View room details.                                                           | Done   |
 | DELETE | `/admin/rooms/{roomId}`                                                      | Required (Admin)                 | Delete a room.                                                               | Done   |
