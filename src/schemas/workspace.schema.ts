@@ -1,6 +1,8 @@
 import z from 'zod';
 import { createLocationSchema } from './location.schema';
 
+export const workspaceIdParamSchema = z.object({ workspaceId: z.uuid() });
+
 const isValidTimezone = (value: string) => {
   try {
     new Intl.DateTimeFormat('en-US', { timeZone: value });

@@ -7,6 +7,7 @@ import type {
   NewWorkspaceRow,
   UpdateWorkspaceInput,
   Workspace,
+  WorkspacesPage,
   WorkspaceWithLocation,
 } from '../../types/workspace.types';
 import { slugify } from '../../utils/slugify';
@@ -125,10 +126,42 @@ export const workspacesService = {
     await Promise.allSettled(imageUrls.map((url) => storage.remove(storage.getKeyFromUrl(url)!)));
   },
 
-  async getOrThrowForAdmin(workspaceId: string): Promise<Workspace> {
+  async getOrThrowForAdmin(workspaceId: string): Promise<WorkspaceWithLocation> {
     const workspace = await workspacesRepository.findById(workspaceId);
     if (!workspace)
       throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
     return workspace;
+  },
+
+  async getAllForAdmin(page: number, limit: number): Promise<WorkspacesPage> {
+    const [workspaces, total] = await Promise.all([
+      workspacesRepository.findWorkspacesForAdmin(page, limit),
+      workspacesRepository.countWorkspacesForAdmin(),
+    ]);
+
+    return { workspaces, page, total, limit };
+  },
+
+  async deleteOneForAdmin(workspaceId: string): Promise<void> {
+    const workspace = await workspacesService.getOrThrowForAdmin(workspaceId);
+
+    const hasBookings = await bookingsService.hasAnyForOwner(workspace.ownerId);
+
+    if (hasBookings) {
+      throw new ConflictError(
+        'Can not delete this workspace due to have bookings.',
+        ERROR_CODES.WORKSPACE_HAS_BOOKINGS,
+      );
+    }
+
+    const imageUrls = await getImageUrls(workspace.id);
+
+    const deleted = await workspacesRepository.remove(workspace.id, workspace.ownerId);
+
+    if (!deleted) {
+      throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
+    }
+
+    await Promise.allSettled(imageUrls.map((url) => storage.remove(storage.getKeyFromUrl(url)!)));
   },
 };

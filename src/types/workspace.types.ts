@@ -46,3 +46,17 @@ export type WorkspaceResponse = {
   createdAt: string;
   updatedAt: string;
 };
+
+export type WorkspacesPage = {
+  workspaces: WorkspaceWithLocation[];
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type WorkspacesPageResponse = {
+  workspaces: WorkspaceResponse[];
+  page: number;
+  limit: number;
+  total: number;
+};

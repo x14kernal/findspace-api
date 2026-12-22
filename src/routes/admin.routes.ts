@@ -8,6 +8,8 @@ import { roomsController } from '../modules/rooms/rooms.controller';
 import { roomDetailsController } from '../modules/room-details/room-details.controller';
 import { roomIdParamSchema } from '../schemas/room.schema';
 import { listQuerySchema } from '../schemas/common';
+import { workspacesController } from '../modules/workspaces/workspaces.controller';
+import { workspaceIdParamSchema } from '../schemas/workspace.schema';
 
 const router = Router();
 
@@ -38,6 +40,26 @@ router.delete(
   authenticate,
   validateRequest(roomIdParamSchema, 'params'),
   roomsController.deleteOneForAdmin,
+);
+
+router.get(
+  '/workspaces',
+  validateRequest(listQuerySchema, 'query'),
+  workspacesController.getAllForAdmin,
+);
+
+router.get(
+  '/workspaces/:workspaceId',
+  authenticate,
+  validateRequest(workspaceIdParamSchema, 'params'),
+  workspacesController.getOneForAdmin,
+);
+
+router.delete(
+  '/workspaces/:workspaceId',
+  authenticate,
+  validateRequest(workspaceIdParamSchema, 'params'),
+  workspacesController.deleteOneForAdmin,
 );
 
 export default router;
