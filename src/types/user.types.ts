@@ -32,3 +32,17 @@ export type NewUser =
 export type AuthUser = Pick<User, 'id' | 'role'>;
 export type UserResponse = Pick<User, 'id' | 'email' | 'role'>;
 export type MeResponse = UserResponse & { profile: ProfileResponse | null };
+
+export type UsersPage = {
+  users: UserWithProfile[];
+  page: number;
+  limit: number;
+  total: number;
+};
+
+export type UsersPageResponse = {
+  users: MeResponse[];
+  page: number;
+  limit: number;
+  total: number;
+};

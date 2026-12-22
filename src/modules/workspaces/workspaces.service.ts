@@ -164,4 +164,9 @@ export const workspacesService = {
 
     await Promise.allSettled(imageUrls.map((url) => storage.remove(storage.getKeyFromUrl(url)!)));
   },
+
+  async hasWorkspaceForUser(userId: string): Promise<boolean> {
+    const workspace = await workspacesRepository.findByOwnerId(userId);
+    return workspace !== null;
+  },
 };

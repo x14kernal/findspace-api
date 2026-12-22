@@ -170,4 +170,9 @@ export const bookingsRepository = {
     const result = await client.orm.public.Booking.aggregate((agg) => ({ total: agg.count() }));
     return result.total;
   },
+
+  async existsForUser(userId: string, client: DbClient = db) {
+    const booking = await client.orm.public.Booking.where({ userId }).first();
+    return booking !== null;
+  },
 };

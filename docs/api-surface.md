@@ -50,9 +50,9 @@
 | GET    | `/owner/bookings/{bookingId}`                                                | Required (Owner)                 | View a booking for the owner's workspace.                                    | Done   |
 | PATCH  | `/owner/bookings/{bookingId}/confirm`                                        | Required (Owner)                 | Confirm a pending booking for the owner's workspace.                         | Done   |
 | PATCH  | `/owner/bookings/{bookingId}/cancel`                                         | Required (Owner)                 | Owners must provide a reason.                                                | Done   |
-| GET    | `/admin/users`                                                               | Required (Admin)                 | List users.                                                                  |        |
-| GET    | `/admin/users/{userId}`                                                      | Required (Admin)                 | View a user's details.                                                       |        |
-| DELETE | `/admin/users/{userId}`                                                      | Required (Admin)                 | Delete a user.                                                               |        |
+| GET    | `/admin/users`                                                               | Required (Admin)                 | List users.                                                                  | Done   |
+| GET    | `/admin/users/{userId}`                                                      | Required (Admin)                 | View a user's details.                                                       | Done   |
+| DELETE | `/admin/users/{userId}`                                                      | Required (Admin)                 | Delete a user.                                                               | Done   |
 | GET    | `/admin/workspaces`                                                          | Required (Admin)                 | List workspaces.                                                             | Done   |
 | GET    | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | View workspace details.                                                      | Done   |
 | DELETE | `/admin/workspaces/{workspaceId}`                                            | Required (Admin)                 | Delete a workspace.                                                          | Done   |

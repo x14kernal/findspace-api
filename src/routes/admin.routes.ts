@@ -10,6 +10,8 @@ import { roomIdParamSchema } from '../schemas/room.schema';
 import { listQuerySchema } from '../schemas/common';
 import { workspacesController } from '../modules/workspaces/workspaces.controller';
 import { workspaceIdParamSchema } from '../schemas/workspace.schema';
+import { usersController } from '../modules/users/users.controller';
+import { userIdParamSchema } from '../schemas/user.schema';
 
 const router = Router();
 
@@ -60,6 +62,22 @@ router.delete(
   authenticate,
   validateRequest(workspaceIdParamSchema, 'params'),
   workspacesController.deleteOneForAdmin,
+);
+
+router.get('/users', validateRequest(listQuerySchema, 'query'), usersController.getAllForAdmin);
+
+router.get(
+  '/users/:userId',
+  authenticate,
+  validateRequest(userIdParamSchema, 'params'),
+  usersController.getOneForAdmin,
+);
+
+router.delete(
+  '/users/:userId',
+  authenticate,
+  validateRequest(userIdParamSchema, 'params'),
+  usersController.deleteOneForAdmin,
 );
 
 export default router;

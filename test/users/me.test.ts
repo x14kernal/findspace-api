@@ -29,7 +29,7 @@ describe('Get /me', () => {
     const res = await authed('get', PATHS.me, accessToken);
 
     expect(res.status).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_FETCH_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_FETCHED);
     expect(res.body.data.id).toBe(id);
     expect(res.body.data.email).toBe(email);
     expect(res.body.data.profile).toBeNull();
@@ -41,7 +41,7 @@ describe('Get /me', () => {
     const res = await authed('get', PATHS.me, accessToken);
 
     expect(res.status).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_FETCH_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_FETCHED);
     expect(res.body.data.profile).not.toBeNull();
     expect(res.body.data.profile.firstName).toBe(body.firstName);
     expect(res.body.data.profile.lastName).toBe(body.lastName);
@@ -71,7 +71,7 @@ describe('POST /me/profile', () => {
     const res = await authed('post', PATHS.profile, accessToken).send(body);
 
     expect(res.status).toBe(201);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_CREATE_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_CREATED);
     expect(res.body.data.profile.firstName).toBe(body.firstName);
     expect(res.body.data.profile.lastName).toBe(body.lastName);
     expect(res.body.data.profile).not.toHaveProperty('userId');
@@ -135,7 +135,7 @@ describe('PATCH /me/profile', () => {
     const res = await authed('patch', PATHS.profile, accessToken).send(update);
 
     expect(res.status).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATE_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATED);
     expect(res.body.data.profile.firstName).toBe(update.firstName);
     expect(res.body.data.profile.lastName).toBe(body.lastName);
     expect(res.body.data.profile.location.country.iso2Code).toBe(country?.iso2Code);
@@ -162,7 +162,7 @@ describe('PATCH /me/profile', () => {
     const res = await authed('patch', PATHS.profile, accessToken).send(update);
 
     expect(res.status).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATE_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATED);
     expect(res.body.data.profile.phoneNumber).toBe(body.phoneNumber);
     expect(res.body.data.profile.bio).toBeNull();
 
@@ -176,7 +176,7 @@ describe('PATCH /me/profile', () => {
     const res = await authed('patch', PATHS.profile, accessToken).send(update);
 
     expect(res.status).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATE_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.PROFILE_UPDATED);
     expect(res.body.data.profile.location.city).toBe(update.location.city);
 
     const me = await authed('get', PATHS.me, accessToken);

@@ -10,7 +10,7 @@ export const countriesController = {
     res.set('Cache-Control', 'public, max-age=86400');
     sendSuccess(res, toCountriesResponse(countries), {
       status: 200,
-      code: SUCCESS_CODES.COUNTRIES_FETCH_SUCCESS,
+      code: SUCCESS_CODES.COUNTRIES_FETCHED,
     });
   },
 };

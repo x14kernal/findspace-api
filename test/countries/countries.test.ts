@@ -11,7 +11,7 @@ describe('Get /countries', () => {
     const countries = res.body.data;
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.COUNTRIES_FETCH_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.COUNTRIES_FETCHED);
     expect(countries.length).toBeGreaterThan(200);
     expect(Object.keys(countries[0]).sort()).toEqual([
       'currencyCode',
@@ -34,7 +34,7 @@ describe('Get /countries', () => {
     const countries = res.body.data;
 
     expect(res.statusCode).toBe(200);
-    expect(res.body.code).toBe(SUCCESS_CODES.COUNTRIES_FETCH_SUCCESS);
+    expect(res.body.code).toBe(SUCCESS_CODES.COUNTRIES_FETCHED);
     expect(countries.length).toBe(0);
   });
 });
