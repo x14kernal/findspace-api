@@ -12,6 +12,14 @@ export const bookingsRepository = {
     return client.orm.public.Booking.where({ id }).include('room').first();
   },
 
+  async findWorkspaceByBookingId(id: string, client: DbClient = db) {
+    const row = await client.orm.public.Booking.where({ id })
+      .include('room', (r) => r.include('workspace'))
+      .first();
+
+    return row?.room?.workspace ?? null;
+  },
+
   async findBookingsForCustomer(
     customerId: string,
     page: number,

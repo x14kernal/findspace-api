@@ -11,6 +11,7 @@ import type {
   CancelBookingByOwner,
 } from '../../types/booking.types';
 import { dayOfWeekOf, nowInTimezone, toMinutes } from '../../utils/date';
+import { notificationsService } from '../notifications/notifications.service';
 import { publicRoomsService } from '../public-rooms/public-rooms.service';
 import { hasOverlap } from '../room-unavailabilities/room-unavailabilities.rules';
 import { bookingsRepository } from './bookings.repository';
@@ -56,7 +57,12 @@ export const bookingsService = {
       );
     }
 
-    const { workspace } = await publicRoomsService.getOne(booking.roomId);
+    const workspace = await bookingsRepository.findWorkspaceByBookingId(booking.id);
+
+    if (!workspace) {
+      throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
+    }
+
     const { todayDate, nowTime } = nowInTimezone(workspace.timezone);
 
     if (
@@ -69,13 +75,22 @@ export const bookingsService = {
       );
     }
 
-    const updated = await bookingsRepository.cancel(customerId, booking.id, new Date());
+    return db.transaction(async (tx) => {
+      const updated = await bookingsRepository.cancel(customerId, booking.id, new Date(), tx);
 
-    if (!updated) {
-      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
-    }
+      if (!updated) {
+        throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+      }
 
-    return updated;
+      await notificationsService.notify(
+        workspace.ownerId,
+        'BOOKING_CANCELLED_BY_CUSTOMER',
+        booking.id,
+        tx,
+      );
+
+      return updated;
+    });
   },
 
   async create(customerId: string, data: CreateBookingInput): Promise<Booking> {
@@ -137,7 +152,7 @@ export const bookingsService = {
           );
         }
 
-        return await bookingsRepository.create(
+        const created = await bookingsRepository.create(
           {
             ...data,
             roomId: room.id,
@@ -146,6 +161,15 @@ export const bookingsService = {
           },
           tx,
         );
+
+        await notificationsService.notify(
+          room.workspace.ownerId,
+          'BOOKING_CREATED',
+          created.id,
+          tx,
+        );
+
+        return created;
       });
     } catch (error) {
       if (isUniqueViolation(error)) {
@@ -193,13 +217,17 @@ export const bookingsService = {
       );
     }
 
-    const updated = await bookingsRepository.confirmForOwner(ownerId, booking.id, new Date());
+    return db.transaction(async (tx) => {
+      const updated = await bookingsRepository.confirmForOwner(ownerId, booking.id, new Date(), tx);
 
-    if (!updated) {
-      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
-    }
+      if (!updated) {
+        throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+      }
 
-    return updated;
+      await notificationsService.notify(booking.userId, 'BOOKING_CONFIRMED', booking.id, tx);
+
+      return updated;
+    });
   },
 
   async cancelForOwner(
@@ -220,7 +248,11 @@ export const bookingsService = {
       );
     }
 
-    const { workspace } = await publicRoomsService.getOne(booking.roomId);
+    const workspace = await bookingsRepository.findWorkspaceByBookingId(booking.id);
+    if (!workspace) {
+      throw new NotFoundError('The workspace not found.', ERROR_CODES.WORKSPACE_NOT_FOUND);
+    }
+
     const { todayDate, nowTime } = nowInTimezone(workspace.timezone);
 
     if (
@@ -233,18 +265,28 @@ export const bookingsService = {
       );
     }
 
-    const updated = await bookingsRepository.cancelForOwner(
-      ownerId,
-      booking.id,
-      new Date(),
-      reason,
-    );
+    return db.transaction(async (tx) => {
+      const updated = await bookingsRepository.cancelForOwner(
+        ownerId,
+        booking.id,
+        new Date(),
+        reason,
+        tx,
+      );
 
-    if (!updated) {
-      throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
-    }
+      if (!updated) {
+        throw new NotFoundError('The booking is not found.', ERROR_CODES.BOOKING_NOT_FOUND);
+      }
 
-    return updated;
+      await notificationsService.notify(
+        booking.userId,
+        'BOOKING_CANCELLED_BY_OWNER',
+        booking.id,
+        tx,
+      );
+
+      return updated;
+    });
   },
 
   hasAnyForRoom(roomId: string) {

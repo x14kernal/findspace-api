@@ -45,4 +45,7 @@ export const PATHS = {
   adminWorkspace: (id: string) => `/api/admin/workspaces/${id}`,
   adminUsers: '/api/admin/users',
   adminUser: (id: string) => `/api/admin/users/${id}`,
+
+  notifications: '/api/me/notifications',
+  readNotification: (id: string) => `/api/me/notifications/${id}/read`,
 };
