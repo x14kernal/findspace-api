@@ -12,8 +12,8 @@
 | PATCH  | `/me/profile`                                                                | Required                         | Update the current user's profile. Send only the fields to change.           | Done   |
 | DELETE | `/me`                                                                        | Required                         | Delete the current user's account.                                           |        |
 | PUT    | `/me/avatar`                                                                 | Required                         | Upload or replace the profile image.                                         | Done   |
-| GET    | `/me/notifications`                                                          | Required                         | List the current user's notifications.                                       |        |
-| PATCH  | `/me/notifications/{notificationId}/read`                                    | Required                         | Mark a notification as read.                                                 |        |
+| GET    | `/me/notifications`                                                          | Required                         | List the current user's notifications.                                       | Done   |
+| PATCH  | `/me/notifications/{notificationId}/read`                                    | Required                         | Mark a notification as read.                                                 | Done   |
 | POST   | `/me/bookings`                                                               | Required (Customer)              | Create a booking.                                                            | Done   |
 | GET    | `/me/bookings`                                                               | Required (Customer)              | List the current customer's bookings.                                        | Done   |
 | GET    | `/me/bookings/{bookingId}`                                                   | Required (customer)              | View a booking the user is allowed to access.                                | Done   |
