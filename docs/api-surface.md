@@ -10,7 +10,7 @@
 | GET    | `/me`                                                                        | Required                         | Get the current user with their profile (`profile` is `null` until created). | Done   |
 | POST   | `/me/profile`                                                                | Required                         | Create the current user's profile and location.                              | Done   |
 | PATCH  | `/me/profile`                                                                | Required                         | Update the current user's profile. Send only the fields to change.           | Done   |
-| DELETE | `/me`                                                                        | Required                         | Delete the current user's account.                                           |        |
+| DELETE | `/me`                                                                        | Required                         | Delete the current user's account.                                           | Done   |
 | PUT    | `/me/avatar`                                                                 | Required                         | Upload or replace the profile image.                                         | Done   |
 | GET    | `/me/notifications`                                                          | Required                         | List the current user's notifications.                                       | Done   |
 | PATCH  | `/me/notifications/{notificationId}/read`                                    | Required                         | Mark a notification as read.                                                 | Done   |
