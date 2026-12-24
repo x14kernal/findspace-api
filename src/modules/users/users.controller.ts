@@ -9,6 +9,8 @@ import {
 import { profilesService } from './profiles.service';
 import { toMeResponse, toUsersPageResponse } from './users.mapper';
 import { BadRequestError } from '../../errors/bad-request.error';
+import { REFRESH_COOKIE, refreshCookieOptions } from '../../utils/cookies';
+import { authService } from '../auth/auth.service';
 
 export const usersController = {
   async getMe(req: Request, res: Response) {
@@ -66,6 +68,15 @@ export const usersController = {
 
   async deleteOneForAdmin(req: Request, res: Response) {
     await usersService.deleteOneForAdmin(res.locals.params.userId, req.user!);
+    sendSuccessWithoutData(res, {
+      status: 200,
+      code: SUCCESS_CODES.USER_DELETED,
+    });
+  },
+
+  async deleteMe(req: Request, res: Response) {
+    await usersService.deleteMe(req.user!.id);
+    res.clearCookie(REFRESH_COOKIE, refreshCookieOptions);
     sendSuccessWithoutData(res, {
       status: 200,
       code: SUCCESS_CODES.USER_DELETED,

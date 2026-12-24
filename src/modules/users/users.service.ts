@@ -92,7 +92,50 @@ export const usersService = {
 
     const avatarUrl = user.profile?.avatarUrl;
 
-    const deleted = await usersRepository.deleteOneForAdmin(user.id);
+    const deleted = await usersRepository.remove(user.id);
+    if (!deleted) {
+      throw new NotFoundError('User not found.', ERROR_CODES.USER_NOT_FOUND);
+    }
+
+    if (avatarUrl) {
+      try {
+        await storage.remove(storage.getKeyFromUrl(avatarUrl)!);
+      } catch (error) {
+        console.log(error);
+      }
+    }
+  },
+
+  async deleteMe(id: string): Promise<void> {
+    const user = await usersRepository.findByIdWithProfile(id);
+    if (!user) {
+      throw new NotFoundError('User not found.', ERROR_CODES.USER_NOT_FOUND);
+    }
+
+    if (user.role === 'admin') {
+      throw new ForbiddenError(
+        'You can not delete an admin.',
+        ERROR_CODES.USER_CANNOT_DELETE_ADMIN,
+      );
+    }
+
+    if (await workspacesService.hasWorkspaceForUser(user.id)) {
+      throw new ConflictError(
+        'Can not delete this user because the user owns a workspace.',
+        ERROR_CODES.USER_OWNS_WORKSPACE,
+      );
+    }
+
+    if (await bookingsService.hasAnyForUser(user.id)) {
+      throw new ConflictError(
+        'Can not delete this user because the user has bookings.',
+        ERROR_CODES.USER_HAS_BOOKINGS,
+      );
+    }
+
+    const avatarUrl = user.profile?.avatarUrl;
+
+    const deleted = await usersRepository.remove(user.id);
     if (!deleted) {
       throw new NotFoundError('User not found.', ERROR_CODES.USER_NOT_FOUND);
     }

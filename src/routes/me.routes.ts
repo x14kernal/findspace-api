@@ -11,6 +11,7 @@ import { notificationIdParamSchema } from '../schemas/notification.schema';
 const router = Router();
 
 router.get('/', authenticate, usersController.getMe);
+router.delete('/', authenticate, usersController.deleteMe);
 
 router.post(
   '/profile',

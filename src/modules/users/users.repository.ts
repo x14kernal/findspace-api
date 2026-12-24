@@ -48,7 +48,7 @@ export const usersRepository = {
     return client.orm.public.User.create(data);
   },
 
-  deleteOneForAdmin(userId: string, client: DbClient = db) {
+  remove(userId: string, client: DbClient = db) {
     return client.orm.public.User.where({ id: userId }).delete();
   },
 
